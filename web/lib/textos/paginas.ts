@@ -5,7 +5,7 @@ const es = {
   descargar: {
     miga: 'Descargar',
     titulo: 'Descarga Prime Cut Pro gratis',
-    metaTitulo: 'Descargar gratis para Windows',
+    metaTitulo: 'Descargar gratis para Windows, Mac y Linux',
     metaDescripcion: (nombre: string, version: string) =>
       `Descarga ${nombre} ${version} gratis para Windows 10 y 11, sin cuenta y con todas las funciones. También para Mac y Linux, en beta.`,
     entrada: (version: string, sistemas: string) => `Versión ${version} para ${sistemas}. También para Mac y Linux, en beta.`,
@@ -42,14 +42,15 @@ const es = {
     pruebalo: 'Pruébalo aquí',
     vista: 'Vista',
     asiQueda: 'Así queda',
+    frenteA: 'frente a',
     asiQuedaTexto: 'El fondo fuera, un texto detrás y un rótulo que sigue a la persona.',
     piezas: 'Algunas piezas',
     piezasTexto: 'Cambia textos, colores, fotos y logo.',
     preguntas: 'Preguntas',
     tambien: 'También en Prime Cut Pro',
-    bandaTitulo: 'Gratis para Windows 10 y 11',
-    bandaTexto: 'Sin cuenta, sin nube y con todas las funciones.',
-    ogSubtitulo: (nombre: string) => `${nombre} en Prime Cut Pro, gratis para Windows.`,
+    bandaTitulo: 'Gratis para Windows, Mac y Linux',
+    bandaTexto: 'Sin cuenta, sin nube y sin marca de agua.',
+    ogSubtitulo: (nombre: string) => `${nombre} en Prime Cut Pro, gratis para Windows, Mac y Linux.`,
     ogGenerico: 'Motion graphics gratis para Windows.',
   },
   preguntas: {
@@ -74,7 +75,7 @@ const en: typeof es = {
   descargar: {
     miga: 'Download',
     titulo: 'Download Prime Cut Pro free',
-    metaTitulo: 'Download Prime Cut Pro free for Windows',
+    metaTitulo: 'Download Prime Cut Pro free for Windows, Mac, and Linux',
     metaDescripcion: (nombre, version) =>
       `Download ${nombre} ${version} free for Windows 10 and 11, with no account and every feature. Also for Mac and Linux, in beta.`,
     entrada: (version, sistemas) => `Version ${version} for ${sistemas}. Also for Mac and Linux, in beta.`,
@@ -110,15 +111,16 @@ const en: typeof es = {
   funcion: {
     pruebalo: 'Try it here',
     vista: 'Preview',
+    frenteA: 'vs',
     asiQueda: 'See the result',
     asiQuedaTexto: 'Background gone, text behind, and a label that follows the person.',
     piezas: 'A few pieces',
     piezasTexto: 'Change the text, colors, photos, and logo.',
     preguntas: 'Questions',
     tambien: 'Also in Prime Cut Pro',
-    bandaTitulo: 'Free for Windows 10 and 11',
-    bandaTexto: 'No account, no cloud, and every feature included.',
-    ogSubtitulo: (nombre) => `${nombre} in Prime Cut Pro, free for Windows.`,
+    bandaTitulo: 'Free for Windows, Mac, and Linux',
+    bandaTexto: 'No account, no cloud, and no watermark.',
+    ogSubtitulo: (nombre) => `${nombre} in Prime Cut Pro, free for Windows, Mac, and Linux.`,
     ogGenerico: 'Free motion graphics for Windows.',
   },
   preguntas: {

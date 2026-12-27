@@ -37,7 +37,7 @@ export function Pie({ lang }: { lang: Idioma }) {
             <h3 style={{ marginTop: 24 }}>{t.paraQue}</h3>
             <ul>
               {funciones
-                .filter((f) => f.tema)
+                .filter((f) => f.tema && !f.slug.startsWith('alternativa-a-'))
                 .map((f) => (
                   <li key={f.slug}>
                     <Link href={a(`/funciones/${f.slug}`)}>{f.nombre}</Link>
@@ -64,6 +64,18 @@ export function Pie({ lang }: { lang: Idioma }) {
               <li>
                 <Link href={a('/#animaciones')}>{t.verAnimaciones}</Link>
               </li>
+            </ul>
+          </div>
+          <div>
+            <h3>{t.alternativas}</h3>
+            <ul>
+              {funciones
+                .filter((f) => f.slug.startsWith('alternativa-a-'))
+                .map((f) => (
+                  <li key={f.slug}>
+                    <Link href={a(`/funciones/${f.slug}`)}>{f.nombre}</Link>
+                  </li>
+                ))}
             </ul>
           </div>
           <div>

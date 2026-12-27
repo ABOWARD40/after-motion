@@ -308,7 +308,7 @@ export default function Inicio({ lang }: { lang: Idioma }) {
         <section id="capcut" className="seccion" aria-labelledby="capcut-titulo">
           <div className="envoltura">
             <article className="uso">
-              <div className="uso__medio">
+              <div className="uso__medio uso__medio--fijo">
                 <ClipVisible src={clipMotion.src} poster={clipMotion.poster} alt={xm.altMuestra} />
               </div>
               <div className="uso__texto">

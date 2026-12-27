@@ -20,6 +20,11 @@
 .comparativa__tabla:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 
 .comparativa table { width: 100%; min-width: 860px; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.comparativa--una { max-width: 820px; }
+.comparativa--una table { min-width: 0; }
+.comparativa--una tbody th { min-width: 0; width: 44%; }
+.comparativa thead a { text-decoration: underline; text-decoration-color: var(--linea); text-underline-offset: 4px; }
+.comparativa thead a:hover { color: var(--texto); }
 .comparativa th, .comparativa td {
   padding: 14px 14px;
   text-align: center;

@@ -94,7 +94,7 @@ export default function MotionStudio({ lang }: { lang: Idioma }) {
       <section className="seccion seccion--sin-abajo" aria-labelledby="con-ia">
         <div className="envoltura">
           <article className="uso">
-            <div className="uso__medio">
+            <div className="uso__medio uso__medio--fijo">
               <ClipVisible {...clipDe('ia')} alt={x.altIa} />
             </div>
             <div className="uso__texto">

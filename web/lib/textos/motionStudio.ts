@@ -48,7 +48,7 @@ const es = {
 const en: typeof es = {
   miga: 'CapCut plugin',
   metaTitulo: 'CapCut plugin for motion graphics and AI',
-  metaDescripcion: 'Motion Studio brings motion graphics to CapCut on PC: animated text, captions, transitions, and flyers in layers. Free to start, with an MCP server for Claude.',
+  metaDescripcion: 'Motion Studio brings motion graphics to CapCut on PC: animated text, captions, transitions, and flyers in layers. Start free, with an MCP for Claude.',
   claves: ['CapCut plugin', 'CapCut MCP', 'CapCut Claude', 'CapCut motion graphics', 'CapCut plugin for Claude', 'CapCut MCP server', 'CapCut templates for PC', 'CapCut Claude skill'],
   titulo: 'A CapCut plugin for motion graphics',
   entrada: 'Motion Studio adds more than 1,500 animations and 300 sounds to your CapCut projects on PC. Add your text, photos, and brand, then keep editing there.',

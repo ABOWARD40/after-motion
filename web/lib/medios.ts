@@ -30,6 +30,14 @@ export const medios: Record<string, Medio> = {
   'motion-graphics-con-claude': clip('funciones/agente', 1600, 1000),
   'exportar-video': clip('funciones/exportar', 940, 800),
   'clips-cortos': clip('avanzado/clips-cortos', 1280, 800),
+  'editor-de-video-para-mac': clip('hero', 1920, 1174),
+  'editor-de-video-para-linux': clip('tutoriales/piezas-animadas', 1600, 900),
+  'alternativa-a-capcut': clip('tutoriales/usar-una-plantilla', 1600, 900),
+  'alternativa-a-premiere': clip('tutoriales/transiciones', 1600, 900),
+  'alternativa-a-final-cut': clip('hero', 1920, 1174),
+  'alternativa-a-davinci-resolve': clip('tutoriales/color-y-luts', 1600, 900),
+  'alternativa-a-filmora': clip('tutoriales/texto-animado', 1600, 900),
+  'alternativa-a-imovie': clip('tutoriales/primer-video', 1600, 900),
   espacios: clip('funciones/espacios', 1440, 900),
 }
 

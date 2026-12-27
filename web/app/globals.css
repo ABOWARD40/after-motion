@@ -638,7 +638,7 @@ main > :last-child:not(.seccion--completa) { padding-bottom: clamp(80px, 10vw, 1
   mask-image: linear-gradient(to bottom, #000 25%, transparent 95%);
   user-select: none;
 }
-.pie__columnas { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 32px; }
+.pie__columnas { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: 32px; }
 .pie h3 { font-size: 13px; font-weight: 600; color: var(--texto); margin-bottom: 14px; }
 .pie ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .pie a { color: var(--texto-2); }

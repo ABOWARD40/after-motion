@@ -129,7 +129,7 @@ function alBajar(avance: HTMLElement): () => void {
   )
   // Las dos filas de plantillas se separan al bajar. Solo hacia la izquierda, donde siempre queda fila.
   seguir('.carrusel__fila', (el, p) => (el.style.translate = `${-(el.classList.contains('carrusel__fila--inversa') ? 1 - p : p) * 320}px 0`))
-  seguir('.uso__medio:not(.uso__medio--vertical) video', (el, p) => {
+  seguir('.uso__medio:not(.uso__medio--vertical, .uso__medio--fijo) video', (el, p) => {
     el.style.scale = '1.12'
     el.style.translate = `0 ${(0.5 - p) * 8}%`
   })

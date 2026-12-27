@@ -1,5 +1,8 @@
 /** Textos de la web. Todo sale del README y del PRD de Prime Cut Pro: nada inventado. */
 
+import { alternativas } from './fichas/alternativas'
+import { sistemas } from './fichas/sistemas'
+
 export type Funcion = {
   slug: string
   nombre: string
@@ -14,6 +17,8 @@ export type Funcion = {
   apartados: { titulo: string; texto: string }[]
   /** Una página para buscarla por lo que se quiere hacer (no una función del menú): sale en el pie, no en la barra. */
   tema?: boolean
+  /** En las de «alternativa a…», la columna de ese programa en la comparativa (lib/textos/comparativa.ts). */
+  comparado?: number
   /** Lo que pregunta quien llega buscándola. */
   preguntas?: { p: string; r: string }[]
 }
@@ -39,9 +44,19 @@ export const ORDEN = [
   'exportar-video',
   'editor-de-video',
   'editar-por-el-texto',
+  'editor-de-video-para-mac',
+  'editor-de-video-para-linux',
+  'alternativa-a-capcut',
+  'alternativa-a-premiere',
+  'alternativa-a-final-cut',
+  'alternativa-a-davinci-resolve',
+  'alternativa-a-filmora',
+  'alternativa-a-imovie',
 ]
 
 const lista: Funcion[] = [
+  ...sistemas,
+  ...alternativas,
   {
     slug: 'editor-de-video',
     nombre: 'Editor de video',
@@ -565,11 +580,13 @@ const lista: Funcion[] = [
     titulo: 'Motion graphics como en After Effects, gratis y en tu equipo',
     resumen:
       'Fotogramas clave con curvas, trayectorias, animadores de texto, 3D con cámaras, máscaras y desenfoque de movimiento, sin suscripción, sin cuenta y sin nube. Y 940 piezas ya hechas para no empezar de cero.',
-    seoTitulo: 'Alternativa a After Effects gratis y de código abierto',
-    seoDescripcion: 'Alternativa a After Effects gratis y de código abierto para PC: fotogramas clave con curvas, 3D, cámaras, máscaras, texto animado y 940 piezas listas.',
+    seoTitulo: 'Alternativa gratis a After Effects: PC, Mac y Linux',
+    seoDescripcion: 'Alternativa a After Effects gratis y de código abierto para Windows, Mac y Linux: curvas, 3D, cámaras, máscaras, texto animado y 940 piezas listas.',
     claves: [
       'alternativa a After Effects',
       'After Effects gratis',
+      'After Effects para Linux',
+      'alternativa a After Effects para Mac',
       'alternativa gratis a After Effects',
       'programa de motion graphics gratis',
       'programa de animación para video',
@@ -580,6 +597,7 @@ const lista: Funcion[] = [
     alt: 'Línea de tiempo de Prime Cut Pro con una pieza animada y sus fotogramas clave.',
     oscura: true,
     tema: true,
+    comparado: 1,
     puntos: ['Fotogramas clave con curvas y trayectorias', '3D, cámaras y animadores de texto', 'Sin suscripción, sin cuenta y sin nube'],
     apartados: [
       {
@@ -612,12 +630,13 @@ const lista: Funcion[] = [
       {
         titulo: 'Qué no es',
         texto:
-          'No abre proyectos de After Effects (.aep) ni usa sus plugins: es otra aplicación, con su propio formato, hecha para el mismo tipo de trabajo. Sí trae montajes de Premiere, DaVinci y Final Cut (.xml y .edl).',
+          'No abre proyectos de After Effects (.aep) ni usa sus plugins: es otra aplicación, con su propio formato, hecha para el mismo tipo de trabajo. Sí trae montajes de Premiere y DaVinci (.xml y .edl).',
       },
     ],
     preguntas: [
       { p: '¿Es de código abierto?', r: 'Sí, con licencia MIT. El código está en GitHub.' },
-      { p: '¿Hay versión para Linux y Mac?', r: 'Sí, en beta. En Windows 10 y 11 es donde más completa está.' },
+      { p: '¿Hay After Effects para Linux?', r: 'Adobe lo hace para Windows y Mac. Prime Cut Pro sí tiene versión para Linux, en AppImage y .deb, en beta.' },
+      { p: '¿Hay una alternativa gratis a After Effects para Mac?', r: 'Sí. Prime Cut Pro también es para Mac con Apple Silicon o Intel, en beta. En Windows 10 y 11 es donde más completa está.' },
       { p: '¿Tiene fotogramas clave y curvas?', r: 'Sí, en cualquier propiedad, con trayectorias, animadores de texto, cámaras 3D y desenfoque de movimiento.' },
     ],
   },
@@ -939,6 +958,12 @@ export const preguntas = [
     p: '¿Mis videos se suben a algún sitio?',
     r: 'Solo si tú los compartes, y entonces van a tu propio Google Drive. Todo lo demás pasa en tu equipo, sin cuenta y sin telemetría. Los proyectos se guardan en Documentos\\Prime Cut Pro.',
   },
+  { p: '¿Cuál es el mejor editor de video gratis para PC sin marca de agua?', r: 'Depende de lo que hagas. Para anuncios, intros, reels y texto animado, Prime Cut Pro trae 940 piezas animadas y 59 plantillas, exporta hasta 4K, no pone marca de agua y no pide cuenta.' },
+  { p: '¿Hay un editor de video gratis para Mac y Linux?', r: 'Sí. Prime Cut Pro tiene versión para Mac (Apple Silicon e Intel) y para Linux (AppImage y .deb), las dos en beta y gratis.' },
+  { p: '¿Cómo hago motion graphics gratis sin saber After Effects?', r: 'Abre una plantilla o elige una pieza animada, escribe tu texto, pon tus colores y tu logo, y exporta. Si quieres animar a tu manera, tienes fotogramas clave con curvas, cámaras y máscaras.' },
+  { p: '¿Cómo hago motion graphics con Claude?', r: 'Conecta Claude desde la página Crear con IA, pega el texto que copias allí y pídele el video. Lo monta en capas y tú lo retocas.' },
+  { p: '¿Qué editor de video gratis sirve para YouTube, Reels y TikTok?', r: 'Prime Cut Pro: cambia entre horizontal, vertical y cuadrado sin rehacer el video, pone subtítulos automáticos y saca los mejores momentos de un video largo en vertical.' },
+  { p: '¿Puedo editar videos gratis y sin internet?', r: 'Sí. Montas, animas y exportas en tu equipo, sin conexión.' },
   { p: '¿Funciona en Mac o en el móvil?', r: 'En Mac, sí, con Apple Silicon o Intel, y también en Linux: las dos en beta. En el móvil, no.' },
   {
     p: '¿Qué es FFmpeg y tengo que instalarlo?',

@@ -13,6 +13,8 @@ Lo nuevo de cada versión de Prime Cut Pro, de la más nueva a la más vieja. Se
 - Web: abre mucho más rápido, sobre todo en el móvil.
 - Web: página para hacer motion graphics con Claude, con su skill y su servidor MCP.
 - Web: página de Motion Studio, el plugin para llevar motion graphics a CapCut.
+- Web: páginas para Mac y para Linux, con cómo se instala en cada uno.
+- Web: Prime Cut Pro comparado con CapCut, Premiere Pro, Final Cut Pro, DaVinci Resolve, Filmora y iMovie, una página por programa.
 
 ## 1.10.0 — 2026-12-26
 

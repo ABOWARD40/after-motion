@@ -1,4 +1,4 @@
-<!-- fuente: CHANGELOG.md 680945f88754 -->
+<!-- fuente: CHANGELOG.md 2e6a92cdc5fa -->
 # Changelog
 
 *[Español](CHANGELOG.md) · English*
@@ -14,6 +14,8 @@ What's new in each version of Prime Cut Pro, newest first. Generated from `web/l
 - Website: it opens much faster, especially on phones.
 - Website: a page for making motion graphics with Claude, with its skill and MCP server.
 - Website: a page for Motion Studio, the plugin that brings motion graphics to CapCut.
+- Website: pages for Mac and for Linux, with how to install it on each.
+- Website: Prime Cut Pro next to CapCut, Premiere Pro, Final Cut Pro, DaVinci Resolve, Filmora, and iMovie, one page per program.
 
 ## 1.10.0 — 2026-12-26
 

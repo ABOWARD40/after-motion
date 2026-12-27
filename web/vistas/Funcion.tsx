@@ -9,6 +9,7 @@ import { EnAccion } from '@/components/EnAccion'
 import { BotonDescarga } from '@/components/BotonDescarga'
 import { Checks, Preguntas, TarjetaFuncion } from '@/components/Bloques'
 import { CarruselPlantillas } from '@/components/CarruselPlantillas'
+import { Comparativa } from '@/components/Comparativa'
 import { JsonLd } from '@/components/JsonLd'
 import { MedioFuncion } from '@/components/MedioFuncion'
 import type { Idioma } from '@/lib/i18n'
@@ -19,6 +20,7 @@ import { iconoFuncion } from '@/lib/iconos'
 import { publicada } from '@/lib/novedades'
 import { ruta } from '@/lib/rutas'
 import { imagenSocial, metadatosPagina } from '@/lib/servidor'
+import { comparativa } from '@/lib/textos/comparativa'
 import { comun } from '@/lib/textos/comun'
 import { secciones } from '@/lib/textos/secciones'
 import { conectar } from '@/lib/textos/conectar'
@@ -38,6 +40,9 @@ const medioPrimero = new Set(['editor-de-video', 'motion-graphics', 'color-y-efe
 
 /** Las que se hacen desde un programa de IA: su segundo botón lleva a conectarlo. */
 const conIA = new Set(['agentes-de-ia', 'motion-graphics-con-claude'])
+
+/** Las de otro sistema: su segundo botón lleva a sus paquetes. */
+const otroSistema = new Set(['editor-de-video-para-mac', 'editor-de-video-para-linux'])
 
 /** El slug es siempre el español, también en la página en inglés (su dirección la traduce lib/rutas). */
 type Props = { lang: Idioma; slug: string }
@@ -63,7 +68,9 @@ export default function PaginaFuncion({ lang, slug }: Props) {
   const x = paginas[lang].funcion
   const miga = paginas[lang].funciones.miga
   const Icono = iconoFuncion[funcion.slug]
-  const otras = funciones.filter((f) => f.slug !== funcion.slug)
+  // En una alternativa, abajo salen las de otros programas: quien compara suele mirar varios.
+  const esAlternativa = (s: string) => s.startsWith('alternativa-a-')
+  const otras = funciones.filter((f) => f.slug !== funcion.slug && (!esAlternativa(funcion.slug) || esAlternativa(f.slug)))
 
   return (
     <>
@@ -87,6 +94,10 @@ export default function PaginaFuncion({ lang, slug }: Props) {
             {conIA.has(funcion.slug) ? (
               <Link className="boton boton--borde" href={ruta(lang, '/conectar')}>
                 {conectar[lang].enlace}
+              </Link>
+            ) : otroSistema.has(funcion.slug) ? (
+              <Link className="boton boton--borde" href={ruta(lang, '/descargar#mac-y-linux')}>
+                {paginas[lang].descargar.otros}
               </Link>
             ) : (
               <a className="boton boton--borde" href="/demo">
@@ -131,6 +142,19 @@ export default function PaginaFuncion({ lang, slug }: Props) {
           </div>
         </div>
       </section>
+
+      {funcion.comparado && (
+        <section className="seccion seccion--sin-abajo" aria-labelledby="comparar">
+          <div className="envoltura">
+            <div className="seccion__cabeza">
+              <h2 id="comparar" className="titulo-seccion">
+                {`Prime Cut Pro ${x.frenteA} ${comparativa[lang].programas[funcion.comparado]}`}
+              </h2>
+            </div>
+            <Comparativa lang={lang} solo={funcion.comparado} />
+          </div>
+        </section>
+      )}
 
       {funcion.slug === 'quitar-fondo' && (
         <section className="seccion seccion--sin-abajo" aria-labelledby="en-video">

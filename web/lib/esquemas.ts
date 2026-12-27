@@ -44,7 +44,7 @@ export const aplicacion = (lang: Idioma): WithContext<SoftwareApplication> => {
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
     screenshot: absoluta(`/og/${lang}.png`),
-    featureList: contenido(lang).funciones.map((f) => f.titulo),
+    featureList: contenido(lang).funciones.filter((f) => !f.tema).map((f) => f.titulo),
     ...(s.descarga ? { downloadUrl: s.descarga } : {}),
     installUrl: s.tienda,
     publisher: { '@id': absoluta('/#organizacion') },

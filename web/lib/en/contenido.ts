@@ -1,7 +1,11 @@
 /** English site copy. Same exports and types as lib/contenido.ts. */
 import { ORDEN, type Funcion } from '../contenido'
+import { alternativas } from './fichas/alternativas'
+import { sistemas } from './fichas/sistemas'
 
 const lista: Funcion[] = [
+  ...sistemas,
+  ...alternativas,
   {
     slug: 'editor-de-video',
     nombre: 'Video editor',
@@ -525,12 +529,14 @@ const lista: Funcion[] = [
     titulo: 'After Effects-style motion graphics, free and on your computer',
     resumen:
       'Keyframes with curves, motion paths, text animators, 3D with cameras, masks, and motion blur, with no subscription, no account, and no cloud. Plus 940 ready-made pieces so you do not start from zero.',
-    seoTitulo: 'Free, open-source After Effects alternative',
-    seoDescripcion: 'A free, open-source After Effects alternative for PC: keyframes with curves, 3D, cameras, masks, animated text, and 940 ready-made pieces.',
+    seoTitulo: 'Free After Effects alternative: PC, Mac, and Linux',
+    seoDescripcion: 'A free, open-source After Effects alternative for Windows, Mac, and Linux: keyframes with curves, 3D, cameras, masks, and 940 ready-made pieces.',
     claves: [
       'After Effects alternative',
       'free After Effects alternative',
       'After Effects free',
+      'After Effects for Linux',
+      'After Effects alternative for Mac',
       'free motion graphics software',
       'animation software for video',
       'motion graphics for Windows',
@@ -540,6 +546,7 @@ const lista: Funcion[] = [
     alt: 'Prime Cut Pro timeline with an animated piece and its keyframes.',
     oscura: true,
     tema: true,
+    comparado: 1,
     puntos: ['Keyframes with curves and motion paths', '3D, cameras, and text animators', 'No subscription, no account, no cloud'],
     apartados: [
       {
@@ -572,12 +579,13 @@ const lista: Funcion[] = [
       {
         titulo: 'What it is not',
         texto:
-          'It does not open After Effects projects (.aep) or use its plugins: it is a different application, with its own format, made for the same kind of work. It does import Premiere, DaVinci, and Final Cut edits (.xml and .edl).',
+          'It does not open After Effects projects (.aep) or use its plugins: it is a different application, with its own format, made for the same kind of work. It does import Premiere and DaVinci edits (.xml and .edl).',
       },
     ],
     preguntas: [
       { p: 'Is it open source?', r: 'Yes, under the MIT license. The code is on GitHub.' },
-      { p: 'Is there a Linux or Mac version?', r: 'Yes, in beta. Windows 10 and 11 is where it is most complete.' },
+      { p: 'Is there After Effects for Linux?', r: 'Adobe makes it for Windows and Mac. Prime Cut Pro does have a Linux version, as AppImage and .deb, in beta.' },
+      { p: 'Is there a free After Effects alternative for Mac?', r: 'Yes. Prime Cut Pro also runs on Macs with Apple Silicon or Intel, in beta. Windows 10 and 11 is where it is most complete.' },
       { p: 'Does it have keyframes and curves?', r: 'Yes, on any property, with motion paths, text animators, 3D cameras, and motion blur.' },
     ],
   },
@@ -898,6 +906,12 @@ export const preguntas = [
     p: 'Are my videos uploaded anywhere?',
     r: 'Only if you share them, and then they go to your own Google Drive. Everything else happens on your computer, with no account and no telemetry. Projects are saved in Documents\\Prime Cut Pro.',
   },
+  { p: 'What is the best free video editor for PC with no watermark?', r: 'It depends on what you make. For ads, intros, reels, and animated text, Prime Cut Pro comes with 940 animated pieces and 59 templates, exports up to 4K, adds no watermark, and asks for no account.' },
+  { p: 'Is there a free video editor for Mac and Linux?', r: 'Yes. Prime Cut Pro has a version for Mac (Apple Silicon and Intel) and for Linux (AppImage and .deb), both in beta and free.' },
+  { p: 'How do I make motion graphics for free without After Effects?', r: 'Open a template or pick an animated piece, type your text, add your colors and logo, and export. To animate it your way, you have keyframes with curves, cameras, and masks.' },
+  { p: 'How do I make motion graphics with Claude?', r: 'Connect Claude from the Create with AI page, paste the text you copy there, and ask for the video. It builds it in layers and you fine-tune it.' },
+  { p: 'Which free video editor works for YouTube, Reels, and TikTok?', r: 'Prime Cut Pro: switch between landscape, vertical, and square without redoing the video, add automatic subtitles, and turn the best moments of a long video into vertical clips.' },
+  { p: 'Can I edit videos for free and offline?', r: 'Yes. You edit, animate, and export on your computer, with no connection.' },
   { p: 'Does it work on Mac or on a phone?', r: 'On Mac, yes, with Apple Silicon or Intel, and on Linux too: both in beta. Not on phones.' },
   {
     p: 'What is FFmpeg and do I have to install it?',

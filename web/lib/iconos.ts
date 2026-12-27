@@ -21,4 +21,12 @@ export const iconoFuncion: Record<string, Icon> = {
   'exportar-video': Upload,
   'clips-cortos': AudioLines,
   espacios: FolderOpen,
+  'editor-de-video-para-mac': Film,
+  'editor-de-video-para-linux': Film,
+  'alternativa-a-capcut': Smartphone,
+  'alternativa-a-premiere': Film,
+  'alternativa-a-final-cut': Film,
+  'alternativa-a-davinci-resolve': Blend,
+  'alternativa-a-filmora': Sparkles,
+  'alternativa-a-imovie': Templates,
 }
