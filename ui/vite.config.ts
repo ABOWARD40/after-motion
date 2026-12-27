@@ -14,6 +14,12 @@ export default defineConfig({
           deps.include = deps.include?.filter((name) => !name.startsWith('@idioma'))
       },
     },
+    {
+      // La demo web se abre con varias direcciones: los buscadores se quedan con una.
+      name: 'canonico-de-la-demo',
+      transformIndexHtml: () =>
+        process.env.VITE_DEMO === '1' ? [{ tag: 'link', attrs: { rel: 'canonical', href: 'https://primecutpro.app/demo' }, injectTo: 'head' as const }] : [],
+    },
   ],
   resolve: { alias: { '@idioma': fileURLToPath(new URL('./src/i18n', import.meta.url)) } },
   // La demo web vive en primecutpro.app/demo/ (ver tools/demo-web.mjs); la aplicación, en la raíz.
