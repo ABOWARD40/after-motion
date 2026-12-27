@@ -1,4 +1,4 @@
-<!-- fuente: CHANGELOG.md 5967a4d81b49 -->
+<!-- fuente: CHANGELOG.md 680945f88754 -->
 # Changelog
 
 *[Español](CHANGELOG.md) · English*
@@ -13,6 +13,7 @@ What's new in each version of Prime Cut Pro, newest first. Generated from `web/l
 - Pets use less battery: they rest when they are out of sight.
 - Website: it opens much faster, especially on phones.
 - Website: a page for making motion graphics with Claude, with its skill and MCP server.
+- Website: a page for Motion Studio, the plugin that brings motion graphics to CapCut.
 
 ## 1.10.0 — 2026-12-26
 

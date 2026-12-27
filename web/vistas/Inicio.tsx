@@ -29,6 +29,9 @@ import { portada } from '@/lib/textos/portada'
 import { textosTutoriales } from '@/lib/textos/tutoriales'
 import { tutoriales } from '@/lib/tutoriales'
 import { secciones } from '@/lib/textos/secciones'
+import { motionStudio } from '@/lib/textos/motionStudio'
+import { medioMotionStudio } from '@/lib/medios'
+import { ClipVisible } from '@/components/ClipVisible'
 import { Usos } from '@/components/Usos'
 import { Comparativa } from '@/components/Comparativa'
 import { comparativa } from '@/lib/textos/comparativa'
@@ -49,6 +52,8 @@ export default function Inicio({ lang }: { lang: Idioma }) {
   const xt = textosTutoriales[lang]
   const xs = secciones[lang]
   const xc = comparativa[lang]
+  const xm = motionStudio[lang]
+  const clipMotion = medioMotionStudio('muestra')
 
   return (
     <>
@@ -295,6 +300,27 @@ export default function Inicio({ lang }: { lang: Idioma }) {
               <p className="entrada entrada--centro">{xc.texto}</p>
             </div>
             <Comparativa lang={lang} />
+          </div>
+        </section>
+      </Suspense>
+
+      <Suspense>
+        <section id="capcut" className="seccion" aria-labelledby="capcut-titulo">
+          <div className="envoltura">
+            <article className="uso">
+              <div className="uso__medio">
+                <ClipVisible src={clipMotion.src} poster={clipMotion.poster} alt={xm.altMuestra} />
+              </div>
+              <div className="uso__texto">
+                <h2 id="capcut-titulo" className="titulo-seccion">
+                  {xm.portadaTitulo}
+                </h2>
+                <p>{xm.portadaTexto}</p>
+                <Link className="boton boton--borde boton--chico" href={ruta(lang, '/plugin-para-capcut')}>
+                  {xm.portadaBoton} <ArrowRight aria-hidden="true" />
+                </Link>
+              </div>
+            </article>
           </div>
         </section>
       </Suspense>

@@ -33,6 +33,9 @@ export const medios: Record<string, Medio> = {
   espacios: clip('funciones/espacios', 1440, 900),
 }
 
+/** Los clips de Motion Studio, el programa para CapCut (/plugin-para-capcut). */
+export const medioMotionStudio = (id: string): Medio => clip(`motion-studio/${id}`, 1280, 720)
+
 export function medioDe(slug: string): Medio {
   const m = medios[slug]
   if (!m) throw new Error(`La función «${slug}» no tiene clip en lib/medios.ts`)

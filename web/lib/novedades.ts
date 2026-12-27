@@ -21,6 +21,7 @@ export const versiones: Version[] = [
       'Las mascotas gastan menos batería: descansan cuando no se ven.',
       'Web: abre mucho más rápido, sobre todo en el móvil.',
       'Web: página para hacer motion graphics con Claude, con su skill y su servidor MCP.',
+      'Web: página de Motion Studio, el plugin para llevar motion graphics a CapCut.',
     ],
   },
   {

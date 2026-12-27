@@ -4,6 +4,7 @@ import { contenido } from './datos'
 import { locales, type Idioma } from './i18n'
 import { ruta } from './rutas'
 import { absoluta, sitio, sitioDe } from './sitio'
+import { motionStudio, webMotionStudio } from './textos/motionStudio'
 
 export const organizacion: WithContext<Organization> = {
   '@context': 'https://schema.org',
@@ -49,6 +50,23 @@ export const aplicacion = (lang: Idioma): WithContext<SoftwareApplication> => {
     publisher: { '@id': absoluta('/#organizacion') },
   }
 }
+
+/** Motion Studio, el otro programa de Willksoft: motion graphics para CapCut. */
+export const programaMotionStudio = (lang: Idioma): WithContext<SoftwareApplication> => ({
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  '@id': absoluta('/#motion-studio'),
+  name: 'Motion Studio',
+  description: motionStudio[lang].metaDescripcion,
+  url: webMotionStudio(lang),
+  applicationCategory: 'MultimediaApplication',
+  applicationSubCategory: 'Motion graphics',
+  operatingSystem: 'Windows 10, Windows 11, macOS',
+  inLanguage: locales[lang].html,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
+  screenshot: absoluta('/media/motion-studio/muestra.jpg'),
+  publisher: { '@id': absoluta('/#organizacion') },
+})
 
 export const faq = (lista: { p: string; r: string }[]): WithContext<FAQPage> => ({
   '@context': 'https://schema.org',

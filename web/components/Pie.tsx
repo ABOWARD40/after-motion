@@ -6,6 +6,7 @@ import type { Idioma } from '@/lib/i18n'
 import { ruta } from '@/lib/rutas'
 import { sitio } from '@/lib/sitio'
 import { comun } from '@/lib/textos/comun'
+import { motionStudio } from '@/lib/textos/motionStudio'
 
 export function Pie({ lang }: { lang: Idioma }) {
   const t = comun[lang]
@@ -52,6 +53,9 @@ export function Pie({ lang }: { lang: Idioma }) {
               </li>
               <li>
                 <Link href={a('/conectar')}>{t.crearConIa}</Link>
+              </li>
+              <li>
+                <Link href={a('/plugin-para-capcut')}>{motionStudio[lang].miga}</Link>
               </li>
               <li>
                 {/* La demo es la interfaz real servida aparte (public/demo): un enlace normal, no una ruta de Next. */}

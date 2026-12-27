@@ -4,7 +4,7 @@ import { idiomas } from '@/lib/i18n'
 import { ruta } from '@/lib/rutas'
 import { absoluta } from '@/lib/sitio'
 import { capturas } from '@/lib/capturas'
-import { medioDe } from '@/lib/medios'
+import { medioDe, medioMotionStudio } from '@/lib/medios'
 import { pagina, slugs } from '@/lib/documentacion'
 import { tutoriales } from '@/lib/tutoriales'
 import { versiones } from '@/lib/novedades'
@@ -25,6 +25,7 @@ const paginas: Entrada[] = [
   { interna: '/', frecuencia: 'weekly', prioridad: 1, imagen: capturas.interfaz.src },
   { interna: '/descargar', frecuencia: 'weekly', prioridad: 0.9 },
   { interna: '/conectar', frecuencia: 'monthly', prioridad: 0.8 },
+  { interna: '/plugin-para-capcut', frecuencia: 'monthly', prioridad: 0.8, imagen: medioMotionStudio('muestra').poster },
   { interna: '/funciones', frecuencia: 'monthly', prioridad: 0.8 },
   ...funciones.map((f) => ({ interna: `/funciones/${f.slug}`, frecuencia: 'monthly' as const, prioridad: 0.7, imagen: medioDe(f.slug).poster })),
   { interna: '/preguntas', frecuencia: 'monthly', prioridad: 0.6 },

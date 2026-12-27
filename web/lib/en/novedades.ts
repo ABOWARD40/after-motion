@@ -10,6 +10,7 @@ export const versiones: Version[] = [
       'Pets use less battery: they rest when they are out of sight.',
       'Website: it opens much faster, especially on phones.',
       'Website: a page for making motion graphics with Claude, with its skill and MCP server.',
+      'Website: a page for Motion Studio, the plugin that brings motion graphics to CapCut.',
     ],
   },
   {

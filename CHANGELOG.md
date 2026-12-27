@@ -12,6 +12,7 @@ Lo nuevo de cada versión de Prime Cut Pro, de la más nueva a la más vieja. Se
 - Las mascotas gastan menos batería: descansan cuando no se ven.
 - Web: abre mucho más rápido, sobre todo en el móvil.
 - Web: página para hacer motion graphics con Claude, con su skill y su servidor MCP.
+- Web: página de Motion Studio, el plugin para llevar motion graphics a CapCut.
 
 ## 1.10.0 — 2026-12-26
 

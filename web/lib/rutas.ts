@@ -12,6 +12,7 @@ import TUTORIALES from '../contenido/tutoriales/generado/rutas.json'
 const SECCIONES: Record<string, string> = {
   descargar: 'download',
   conectar: 'connect',
+  'plugin-para-capcut': 'capcut-plugin',
   funciones: 'features',
   preguntas: 'faq',
   privacidad: 'privacy',

@@ -10,6 +10,7 @@ import { ruta } from './rutas'
 import { absoluta, sitioDe } from './sitio'
 import { conectar } from './textos/conectar'
 import { textosDocs } from './textos/docs'
+import { motionStudio } from './textos/motionStudio'
 import { paginas } from './textos/paginas'
 import { textosTutoriales } from './textos/tutoriales'
 
@@ -156,6 +157,7 @@ export function llms(lang: Idioma): string {
     ]),
     seccion(x.mas, [
       enlace(textosTutoriales[lang].titulo, web('/tutoriales'), textosTutoriales[lang].metaDescripcion),
+      enlace(`Motion Studio, ${motionStudio[lang].miga}`, web('/plugin-para-capcut'), motionStudio[lang].metaDescripcion),
       enlace(x.preguntas, web('/preguntas'), p.preguntas.metaDescripcion),
       enlace(x.novedades, web('/novedades'), p.novedades.metaDescripcion(s.nombre)),
       enlace(x.soporte, web('/soporte'), x.soporteTexto),
