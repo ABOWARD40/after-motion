@@ -4,7 +4,7 @@
  */
 import { DurableObject } from 'cloudflare:workers'
 import type { Idioma } from '../idioma.ts'
-import { CADUCA_EN_DIAS, codigoDe, CREAN, nombreDeArchivo, responder, SOBRE_PROYECTO, type Taller } from './protocolo.ts'
+import { CADUCA_EN_DIAS, codigoDe, CONSULTAN, CREAN, nombreDeArchivo, responder, SOBRE_PROYECTO, type Taller } from './protocolo.ts'
 
 const DIA = 86_400_000
 /** Lo más que ocupa una petición. */
@@ -72,16 +72,28 @@ function nuevoCodigo(): string {
   return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
 }
 
+/** Cloudflare falla por dentro alguna vez suelta: lo que da igual hacer dos veces se intenta otra vez. */
+async function conReintento<T>(hacer: () => Promise<T>): Promise<T> {
+  try {
+    return await hacer()
+  } catch (e) {
+    console.warn('segundo intento', e)
+    return hacer()
+  }
+}
+
 function taller(env: Entorno, origen: string): Taller {
   const consulta = () => env.PROYECTOS.getByName(`consulta-${Math.floor(Math.random() * CONSULTAS)}`)
   return {
-    lista: async (idioma) => JSON.parse(await consulta().lista(idioma)) as object[],
+    lista: async (idioma) => JSON.parse(await conReintento(() => consulta().lista(idioma))) as object[],
     orden: async (orden, datos, idioma, codigo) => {
       const suyo = CREAN.includes(orden) ? nuevoCodigo() : SOBRE_PROYECTO.includes(orden) ? codigo : ''
       if (suyo === undefined)
         return { fallo: true, texto: idioma === 'en' ? 'Missing or invalid «proyecto»: it is the code returned by primecut_nuevo.' : 'Falta «proyecto» o no es válido: es el código que devolvió primecut_nuevo.' }
       try {
-        return await (suyo ? env.PROYECTOS.getByName(suyo) : consulta()).encargo({ orden, datos, idioma, codigo: suyo, origen })
+        const hacer = () => (suyo ? env.PROYECTOS.getByName(suyo) : consulta()).encargo({ orden, datos, idioma, codigo: suyo, origen })
+        // Cambiar un proyecto dos veces repetiría las capas: eso no se reintenta.
+        return await (CONSULTAN.includes(orden) || CREAN.includes(orden) ? conReintento(hacer) : hacer())
       } catch (e) {
         console.error(orden, e)
         return { fallo: true, texto: idioma === 'en' ? 'The server could not finish this. Try again, with fewer layers at once.' : 'El servidor no pudo terminarlo. Prueba otra vez, con menos capas de una vez.' }
@@ -124,7 +136,7 @@ async function mcp(peticion: Request, env: Entorno, url: URL): Promise<Response>
 
 async function descarga(url: URL, env: Entorno): Promise<Response> {
   const codigo = codigoDe(url.pathname)
-  const proyecto = codigo ? await env.PROYECTOS.getByName(codigo).leer() : undefined
+  const proyecto = codigo ? await conReintento(() => env.PROYECTOS.getByName(codigo).leer()) : undefined
   if (!proyecto) return new Response('Este proyecto no existe o ya caducó. / This project does not exist or has expired.', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
   const nombre = nombreDeArchivo(proyecto.nombre)
   return new Response(proyecto.contenido, {
