@@ -73,7 +73,7 @@ export const alternativas: Funcion[] = [
     apartados: [
       { titulo: 'Magnetic timeline', texto: 'Clips close up by themselves when you move or remove one, with up to 64 video and 64 audio tracks.' },
       { titulo: 'Animation included', texto: '3D layers, cameras, particles, and 940 animated pieces come inside, with no other program to buy.' },
-      { titulo: 'Multicam and color', texto: 'Sync several cameras, switch angles during playback, and grade with curves and LUTs.' },
+      { titulo: 'Multicam and color', texto: 'Sync several cameras by sound, choose which one shows with a key, and grade with curves and LUTs.' },
       { titulo: 'Subtitles and people', texto: 'Automatic subtitles, background removal without a green screen, and text that passes behind someone.' },
     ],
     preguntas: [

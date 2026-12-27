@@ -73,7 +73,7 @@ export const alternativas: Funcion[] = [
     apartados: [
       { titulo: 'Timeline magnético', texto: 'Los clips se juntan solos al mover o quitar, y encima tienes hasta 64 pistas de video y 64 de audio.' },
       { titulo: 'Animación incluida', texto: 'Capas 3D, cámaras, partículas y 940 piezas animadas vienen dentro, sin comprar otro programa.' },
-      { titulo: 'Multicámara y color', texto: 'Sincroniza varias cámaras, cambia de ángulo mientras se reproduce y ajusta el color con curvas y LUTs.' },
+      { titulo: 'Multicámara y color', texto: 'Sincroniza varias cámaras por el sonido, elige cuál se ve con una tecla y ajusta el color con curvas y LUTs.' },
       { titulo: 'Subtítulos y personas', texto: 'Subtítulos automáticos, quitar el fondo sin pantalla verde y textos que pasan por detrás de alguien.' },
     ],
     preguntas: [
