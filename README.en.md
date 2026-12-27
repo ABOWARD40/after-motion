@@ -1,4 +1,4 @@
-<!-- fuente: README.md 6a01c979d001 -->
+<!-- fuente: README.md cdf1dd1f6721 -->
 # Prime Cut Pro
 
 *[Español](README.md) · English*
@@ -9,7 +9,7 @@ animated videos from ready-made pieces and projects, and a full timeline to asse
 - 940 animated pieces and 59 ready-made templates to customize with your own text, colors, photos and logo.
 - Magnetic timeline with 64 video tracks and 64 audio tracks, and export without re-encoding when the material allows it.
 - Automatic subtitles, narrator, multicam, chroma key, masks, keyframes and more.
-- Agents (Claude, Gemini, Codex, OpenCode…) and a console to create projects by typing what you want.
+- **Motion graphics skill and MCP server for Claude**, Codex, Gemini, Cursor and other AIs: type the video you want and they build it in layers you can change. [How it connects](https://primecutpro.app/en/features/claude-motion-graphics).
 
 **[Website](https://primecutpro.app)** · **[Download](https://github.com/Willksoft/primecut/releases/latest)** ·
 **[Documentation](https://primecutpro.app/en/docs)** · **[Packs and plugins](docs/BIBLIOTECA.en.md)** · **[What's new](https://primecutpro.app/en/changelog)** · **[Support](https://primecutpro.app/en/support)** ·

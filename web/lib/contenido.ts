@@ -444,8 +444,8 @@ const lista: Funcion[] = [
     resumen:
       'Abre la pantalla Agente, escribe el video que quieres y la IA lo monta con capas, textos y sonido mientras ves cómo avanza. También funciona con Claude Code, Codex, Gemini, Cursor y otros agentes.',
     seoTitulo: 'Editor de video con IA: escribe lo que quieres y se monta',
-    seoDescripcion: 'Editor de video con IA para PC: describe el video y la IA lo monta en capas que puedes cambiar. Con tu clave o con Claude, Codex, Gemini y Cursor.',
-    claves: ['editor de video con IA', 'editar video con IA', 'crear video con IA', 'IA para editar videos', 'agente de IA para video', 'MCP para video', 'motion graphics con IA', 'Claude Code', 'Codex', 'Gemini CLI', 'Cursor'],
+    seoDescripcion: 'Editor de video con IA y generador de motion graphics para PC: describe el video y sale en capas que puedes cambiar. Con Claude, Codex, Gemini y más.',
+    claves: ['generador de motion graphics con IA', 'editor de video con IA', 'editar video con IA', 'crear video con IA', 'IA para editar videos', 'agente de IA para video', 'MCP para video', 'motion graphics con IA', 'Claude Code', 'Codex', 'Gemini CLI', 'Cursor'],
     alt: 'Pantalla Agente de Prime Cut Pro trabajando: la bitácora con lo que hace, los cuadros que mira, la vista previa y el timeline del video que monta.',
     oscura: true,
     puntos: ['Pantalla Agente con tu propia clave', 'Recrea un video de referencia en capas', 'Video escrito en código, con un video por fila de una tabla', 'Funciona con Claude Code, Codex, Gemini, Cursor, VS Code, Windsurf, Antigravity y OpenCode', 'Todo se deshace con Ctrl+Z'],
@@ -503,7 +503,7 @@ const lista: Funcion[] = [
     resumen: 'Dile a Claude qué video quieres y lo monta en Prime Cut Pro: títulos, logos, anuncios e intros animadas, en capas que puedes cambiar. Con su skill y su servidor MCP.',
     seoTitulo: 'Motion graphics con Claude: skill y MCP gratis',
     seoDescripcion: 'Haz motion graphics con Claude: una skill y un servidor MCP gratis con 940 piezas animadas y 59 plantillas. Pide el video y retócalo en capas.',
-    claves: ['motion graphics con Claude', 'skill de motion graphics', 'skill de Claude para video', 'MCP para video', 'Claude Code video', 'crear videos con Claude'],
+    claves: ['hacer motion graphics con Claude', 'motion graphics con Claude prompt', 'skill de Claude GitHub', 'motion graphics con Claude', 'skill de motion graphics', 'skill de Claude para video', 'MCP para video', 'Claude Code video', 'crear videos con Claude'],
     alt: 'Un agente de IA montando un video por capas en Prime Cut Pro, con los cuadros que mira y el timeline.',
     oscura: true,
     tema: true,
@@ -517,9 +517,10 @@ const lista: Funcion[] = [
       { titulo: 'Con código, si quieres', texto: 'También escribe el video en un archivo .mjs, o anima HTML, CSS y JavaScript dentro de una capa.' },
     ],
     preguntas: [
+      { p: '¿Dónde está la skill?', r: 'En GitHub, en Willksoft/primecut, con licencia MIT. Al conectar Claude se copia sola en tu equipo.' },
       { p: '¿Con qué versión de Claude funciona?', r: 'Con Claude Code y con la pestaña Code de Claude de escritorio. Para el chat normal hay una extensión en la página de conectar.' },
       { p: '¿Cuánto cuesta?', r: 'Prime Cut Pro, su skill y su servidor MCP son gratis. Usas tu propia cuenta de Claude.' },
-      { p: '¿Qué le puedo pedir?', r: 'Por ejemplo: «Hazme un anuncio vertical de 15 segundos de mi cafetería» o «Anima este logo para abrir mis videos».' },
+      { p: '¿Qué prompts funcionan bien?', r: 'Los que dicen formato, duración y tema: «Hazme un anuncio vertical de 15 segundos de mi cafetería», «Anima este logo en 4 segundos para abrir mis videos», «Haz un título cinético con esta frase» o «Recrea este video con mi marca».' },
       { p: '¿Y si uso otra IA?', r: 'También se conecta con Codex, Gemini, Cursor, VS Code, OpenCode, Windsurf y Antigravity.' },
     ],
   },
@@ -564,9 +565,8 @@ const lista: Funcion[] = [
     titulo: 'Motion graphics como en After Effects, gratis y en tu equipo',
     resumen:
       'Fotogramas clave con curvas, trayectorias, animadores de texto, 3D con cámaras, máscaras y desenfoque de movimiento, sin suscripción, sin cuenta y sin nube. Y 940 piezas ya hechas para no empezar de cero.',
-    seoTitulo: 'Alternativa gratis a After Effects para Windows',
-    seoDescripcion:
-      'Alternativa gratis a After Effects para Windows: fotogramas clave con curvas, 3D, cámaras, máscaras, animadores de texto, Lottie y 940 piezas animadas.',
+    seoTitulo: 'Alternativa a After Effects gratis y de código abierto',
+    seoDescripcion: 'Alternativa a After Effects gratis y de código abierto para PC: fotogramas clave con curvas, 3D, cámaras, máscaras, texto animado y 940 piezas listas.',
     claves: [
       'alternativa a After Effects',
       'After Effects gratis',
@@ -614,6 +614,11 @@ const lista: Funcion[] = [
         texto:
           'No abre proyectos de After Effects (.aep) ni usa sus plugins: es otra aplicación, con su propio formato, hecha para el mismo tipo de trabajo. Sí trae montajes de Premiere, DaVinci y Final Cut (.xml y .edl).',
       },
+    ],
+    preguntas: [
+      { p: '¿Es de código abierto?', r: 'Sí, con licencia MIT. El código está en GitHub.' },
+      { p: '¿Hay versión para Linux y Mac?', r: 'Sí, en beta. En Windows 10 y 11 es donde más completa está.' },
+      { p: '¿Tiene fotogramas clave y curvas?', r: 'Sí, en cualquier propiedad, con trayectorias, animadores de texto, cámaras 3D y desenfoque de movimiento.' },
     ],
   },
   {

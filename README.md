@@ -8,7 +8,7 @@ videos animados con piezas y proyectos ya hechos, y un timeline completo para mo
 - 940 piezas animadas y 59 plantillas listas para personalizar con tus textos, colores, fotos y logo.
 - Timeline magnético con 64 pistas de video y 64 de audio, y exportación sin recodificar cuando el material lo permite.
 - Subtítulos automáticos, narrador, multicámara, croma, máscaras, fotogramas clave y más.
-- Agentes (Claude, Gemini, Codex, OpenCode…) y consola para crear proyectos escribiendo lo que quieres.
+- **Skill de motion graphics y servidor MCP para Claude**, Codex, Gemini, Cursor y otras IA: pides el video por escrito y lo montan en capas que puedes cambiar. [Cómo se conecta](https://primecutpro.app/funciones/motion-graphics-con-claude).
 
 **[Web](https://primecutpro.app)** · **[Descargar](https://github.com/Willksoft/primecut/releases/latest)** ·
 **[Documentación](https://primecutpro.app/documentacion)** · **[Packs y plugins](docs/BIBLIOTECA.md)** · **[Novedades](https://primecutpro.app/novedades)** · **[Soporte](https://primecutpro.app/soporte)** ·

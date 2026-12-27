@@ -404,8 +404,8 @@ const lista: Funcion[] = [
     resumen:
       'Open the Agent screen, type the video you want, and the AI builds it with layers, text, and sound while you watch it progress. It also works with Claude Code, Codex, Gemini, Cursor, and other agents.',
     seoTitulo: 'AI video editor: type what you want and it builds itself',
-    seoDescripcion: 'AI video editor for PC: describe the video and the AI builds it in layers you can change. Use your own key, or Claude, Codex, Gemini, and Cursor.',
-    claves: ['AI video editor', 'edit video with AI', 'make video with AI', 'AI agent for video', 'MCP for video editing', 'AI motion graphics', 'Claude Code', 'Codex', 'Gemini CLI', 'Cursor'],
+    seoDescripcion: 'AI video editor and motion graphics generator for PC: describe the video and get layers you can change. Works with Claude, Codex, Gemini, and more.',
+    claves: ['AI motion graphics generator', 'AI video editor', 'edit video with AI', 'make video with AI', 'AI agent for video', 'MCP for video editing', 'AI motion graphics', 'Claude Code', 'Codex', 'Gemini CLI', 'Cursor'],
     alt: 'Prime Cut Pro Agent screen at work: the log of what it does, the frames it checks, the preview, and the timeline of the video it builds.',
     oscura: true,
     puntos: ['Agent screen with your own key', 'Recreate a reference video in layers', 'Video written in code, with one video per table row', 'Works with Claude Code, Codex, Gemini, Cursor, VS Code, Windsurf, Antigravity, and OpenCode', 'Everything undoes with Ctrl+Z'],
@@ -463,7 +463,7 @@ const lista: Funcion[] = [
     resumen: 'Tell Claude the video you want and it builds it in Prime Cut Pro: titles, logos, ads, and animated intros, in layers you can change. With its own skill and MCP server.',
     seoTitulo: 'Claude motion graphics: free skill and MCP server',
     seoDescripcion: 'Make motion graphics with Claude: a free skill and MCP server with 940 animated pieces and 59 templates. Ask for the video, then edit it in layers.',
-    claves: ['Claude motion graphics', 'Claude motion graphics skill', 'motion graphics skill', 'Claude video skill', 'MCP video editor', 'Claude Code video', 'make videos with Claude'],
+    claves: ['Claude motion graphics prompt', 'Claude motion graphics skill GitHub', 'Claude motion graphics examples', 'Claude motion graphics', 'Claude motion graphics skill', 'motion graphics skill', 'Claude video skill', 'MCP video editor', 'Claude Code video', 'make videos with Claude'],
     alt: 'An AI agent building a layered video in Prime Cut Pro, with the frames it checks and the timeline.',
     oscura: true,
     tema: true,
@@ -477,9 +477,10 @@ const lista: Funcion[] = [
       { titulo: 'With code, if you want', texto: 'It can also write the video in an .mjs file, or animate HTML, CSS, and JavaScript inside a layer.' },
     ],
     preguntas: [
+      { p: 'Where is the skill?', r: 'On GitHub, at Willksoft/primecut, under the MIT license. When you connect Claude, it is copied to your computer for you.' },
       { p: 'Which Claude does it work with?', r: 'Claude Code and the Code tab in Claude Desktop. For the regular chat, there is an extension on the connect page.' },
       { p: 'How much does it cost?', r: 'Prime Cut Pro, its skill, and its MCP server are free. You use your own Claude account.' },
-      { p: 'What can I ask for?', r: 'For example: “Make a 15-second vertical ad for my coffee shop” or “Animate this logo to open my videos”.' },
+      { p: 'Which prompts work well?', r: 'The ones that give the format, length, and subject: “Make a 15-second vertical ad for my coffee shop”, “Animate this logo in 4 seconds to open my videos”, “Make a kinetic title with this sentence”, or “Recreate this video with my brand”.' },
       { p: 'What if I use another AI?', r: 'It also connects to Codex, Gemini, Cursor, VS Code, OpenCode, Windsurf, and Antigravity.' },
     ],
   },
@@ -524,9 +525,8 @@ const lista: Funcion[] = [
     titulo: 'After Effects-style motion graphics, free and on your computer',
     resumen:
       'Keyframes with curves, motion paths, text animators, 3D with cameras, masks, and motion blur, with no subscription, no account, and no cloud. Plus 940 ready-made pieces so you do not start from zero.',
-    seoTitulo: 'Free After Effects alternative for Windows',
-    seoDescripcion:
-      'A free After Effects alternative for Windows: keyframes with curves, 3D, cameras, masks, text animators, Lottie, and 940 animated pieces.',
+    seoTitulo: 'Free, open-source After Effects alternative',
+    seoDescripcion: 'A free, open-source After Effects alternative for PC: keyframes with curves, 3D, cameras, masks, animated text, and 940 ready-made pieces.',
     claves: [
       'After Effects alternative',
       'free After Effects alternative',
@@ -574,6 +574,11 @@ const lista: Funcion[] = [
         texto:
           'It does not open After Effects projects (.aep) or use its plugins: it is a different application, with its own format, made for the same kind of work. It does import Premiere, DaVinci, and Final Cut edits (.xml and .edl).',
       },
+    ],
+    preguntas: [
+      { p: 'Is it open source?', r: 'Yes, under the MIT license. The code is on GitHub.' },
+      { p: 'Is there a Linux or Mac version?', r: 'Yes, in beta. Windows 10 and 11 is where it is most complete.' },
+      { p: 'Does it have keyframes and curves?', r: 'Yes, on any property, with motion paths, text animators, 3D cameras, and motion blur.' },
     ],
   },
   {
