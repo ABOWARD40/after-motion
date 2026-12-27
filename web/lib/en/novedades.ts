@@ -5,6 +5,7 @@ export const versiones: Version[] = [
   {
     numero: '1.10.1',
     cambios: [
+      'Claude connector: ask for a video and download the project ready to open, with nothing to install in your AI.',
       'Pets with glasses, a mask or an eye patch look sideways and their eyes stay inside.',
       'If the connection drops, the automatic subtitles download picks up where it left off.',
       'Pets use less battery: they rest when they are out of sight.',

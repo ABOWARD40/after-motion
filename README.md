@@ -954,6 +954,7 @@ editar proyectos. Todo está en este repositorio, sin claves ni coste:
 | Qué | Dónde | Para qué |
 |---|---|---|
 | **Servidor MCP** `primecut` | [`agent/mcp.ts`](agent/mcp.ts) · ya configurado en [`.mcp.json`](.mcp.json) | Las herramientas (`primecut_capas`, `primecut_catalogo`, `primecut_web`…) para cualquier editor con MCP |
+| **MCP en la nube** | `https://mcp.primecutpro.app/mcp` · código en [`agent/nube`](agent/nube) | Un conector para Claude y otras IA, sin instalar nada: catálogo, guías y proyectos `.primecut` para descargar. [Cómo se añade](https://primecutpro.app/conectar) |
 | **Skill** | [`agent/skills/primecut/SKILL.md`](agent/skills/primecut/SKILL.md) y sus guías (copias en `.claude/skills` y `.agents/skills`) | Cómo crear, recrear y revisar videos; [lecciones](agent/skills/primecut/lecciones.md) con los errores ya cometidos |
 | **Consola** | `node agent/cli.ts ayuda` | Lo mismo por comandos, para cualquier agente que ejecute órdenes |
 | **En un navegador** | `node agent/cli.ts servidor` · o Configuración → Agentes → «Servir» · o MCP `primecut_servidor` | La aplicación entera servida en `127.0.0.1` (con clave): una IA que maneja un navegador la usa con `window.primecut`, con proyectos y exportar con FFmpeg. Guía: [`ui/public/agentes.md`](ui/public/agentes.md) |

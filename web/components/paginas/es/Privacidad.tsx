@@ -18,7 +18,7 @@ export default function Privacidad() {
       miga="Privacidad"
       ruta="/privacidad"
       entrada={`${sitio.nombre} es una aplicación de motion graphics que funciona en tu equipo. No necesita cuenta, no envía datos de uso y solo sube lo que tú decides compartir, a tu propio Google Drive. Aquí está, con detalle, qué guarda y cuándo se conecta a internet.`}
-      actualizado="26 de diciembre de 2026"
+      actualizado="27 de diciembre de 2026"
     >
       <h2>Quién es el responsable</h2>
       <p>
@@ -30,8 +30,8 @@ export default function Privacidad() {
       <ul>
         <li>No hace falta cuenta: no te pedimos nombre, correo ni teléfono para usar la aplicación. Entrar con Google es opcional y solo sirve para compartir.</li>
         <li>No recogemos datos de uso, estadísticas ni informes de fallos. La aplicación no lleva analítica ni telemetría.</li>
-        <li>Tus videos, fotos, audios y proyectos no se suben a ningún servidor nuestro. No tenemos servidores que los reciban.</li>
-        <li>No vendemos ni compartimos datos personales, porque no los recibimos.</li>
+        <li>La aplicación no sube tus videos, fotos, audios ni proyectos a ningún servidor nuestro. Solo el conector para Claude, si lo añades, guarda unos días los proyectos que crea.</li>
+        <li>No vendemos ni compartimos datos personales.</li>
       </ul>
 
       <h2>Lo que se guarda en tu equipo</h2>
@@ -187,6 +187,26 @@ export default function Privacidad() {
         esta aplicación».
       </p>
 
+      <h2>El conector para Claude</h2>
+      <p>
+        Es opcional y va aparte de la aplicación: una dirección (mcp.primecutpro.app) que añades a Claude o a otra IA para
+        que monte proyectos sin instalar nada. No pide cuenta ni sabe quién eres.
+      </p>
+      <ul>
+        <li>
+          <strong>Qué recibe.</strong> Lo que la IA envía para montar el proyecto: textos, colores, tiempos y nombres de
+          piezas. No recibe tus videos, tus fotos ni el resto de la conversación.
+        </li>
+        <li>
+          <strong>Qué guarda.</strong> El proyecto, en Cloudflare, para que puedas descargarlo. Se borra solo a los 7 días del
+          último cambio.
+        </li>
+        <li>
+          <strong>Quién lo ve.</strong> Quien tenga su enlace, que lleva un código al azar. No pongas en el proyecto datos que no
+          quieras compartir.
+        </li>
+      </ul>
+
       <h2>Micrófono</h2>
       <p>
         La aplicación solo usa el micrófono cuando grabas una voz en off. La grabación se guarda en tu equipo como un
@@ -219,7 +239,7 @@ export default function Privacidad() {
 
       <h2>Cómo borrar tus datos</h2>
       <p>
-        Como todo está en tu equipo y, si compartes, en tu Google Drive, tú decides. Al desinstalar desde Aplicaciones, en la configuración de Windows, se
+        Lo de la aplicación está en tu equipo y, si compartes, en tu Google Drive: tú decides. Lo del conector para Claude se borra solo a los 7 días. Al desinstalar desde Aplicaciones, en la configuración de Windows, se
         quita el programa pero se conservan tus proyectos y ajustes, para que no pierdas tu trabajo. Para borrarlo todo,
         elimina también las carpetas Documentos\Prime Cut Pro y %LOCALAPPDATA%\Prime Cut Pro.
       </p>

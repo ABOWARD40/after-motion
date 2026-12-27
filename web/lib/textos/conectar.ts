@@ -4,6 +4,9 @@ import type { Idioma } from '../i18n'
 /** La dirección pública del guion que instala y conecta (public/conectar.ps1). */
 const GUION = 'https://primecutpro.app/conectar.ps1'
 
+/** El MCP en la nube (agent/nube): se añade a Claude como conector, sin instalar nada. */
+export const CONECTOR: Record<Idioma, string> = { es: 'https://mcp.primecutpro.app/mcp', en: 'https://mcp.primecutpro.app/en/mcp' }
+
 export const ORDEN_TODAS = `irm ${GUION} | iex`
 /** La orden de PowerShell para un programa; sin programa, conecta los que encuentre. */
 export const orden = (programa: string) => (programa ? `& ([scriptblock]::Create((irm ${GUION}))) ${programa}` : ORDEN_TODAS)
@@ -84,6 +87,15 @@ const es = {
   skillPromo: 'Promos y anuncios',
   zip: 'ZIP',
   github: 'Ver en GitHub',
+  nube: 'Sin instalar nada',
+  nubeTexto: 'Añade Prime Cut Pro a tu cuenta de Claude con esta dirección. Claude busca en el catálogo, monta tu proyecto por capas y te da el archivo.',
+  nubeDireccion: 'Dirección del conector',
+  nubeAbrir: 'Abrir los conectores de Claude',
+  nubePasos: [
+    { titulo: 'Añade el conector', texto: 'En los conectores de Claude, pulsa «Add custom connector», pega la dirección y elige «No sign-in».' },
+    { titulo: 'Pide tu video', texto: 'Por ejemplo: con Prime Cut Pro, hazme una intro de 6 segundos para mi cafetería.' },
+    { titulo: 'Ábrelo en Prime Cut Pro', texto: 'Descarga el proyecto del enlace, ábrelo, retócalo y expórtalo. El enlace vale 7 días.' },
+  ],
   ideas: 'Qué puedes pedirle',
   ideasTexto: 'Copia una frase y cámbiala a tu gusto.',
   listaIdeas: [
@@ -163,6 +175,15 @@ const en: typeof es = {
   skillPromo: 'Promos and ads',
   zip: 'ZIP',
   github: 'See on GitHub',
+  nube: 'Nothing to install',
+  nubeTexto: 'Add Prime Cut Pro to your Claude account with this address. Claude searches the catalog, builds your project in layers and gives you the file.',
+  nubeDireccion: 'Connector address',
+  nubeAbrir: 'Open Claude connectors',
+  nubePasos: [
+    { titulo: 'Add the connector', texto: 'In Claude’s connectors, press “Add custom connector”, paste the address and choose “No sign-in”.' },
+    { titulo: 'Ask for your video', texto: 'For example: with Prime Cut Pro, make me a 6-second intro for my coffee shop.' },
+    { titulo: 'Open it in Prime Cut Pro', texto: 'Download the project from the link, open it, adjust it and export it. The link lasts 7 days.' },
+  ],
   ideas: 'What you can ask for',
   ideasTexto: 'Copy a sentence and change it as you like.',
   listaIdeas: [

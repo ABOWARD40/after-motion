@@ -1,4 +1,4 @@
-<!-- fuente: agent/README.md 2cde4bdde420 -->
+<!-- fuente: agent/README.md e3e4e07eaac4 -->
 # Prime Cut Pro for agents: skill, MCP and console
 
 *[Español](README.md) · English*
@@ -148,6 +148,12 @@ An AI can use Prime Cut Pro in three ways, from most to least convenient:
    returns JSON.
 3. **Files only:** an agent that only reads and writes files can create a `.primecut` (JSON) following `primecut_guia`,
    but without seeing frames or exporting.
+
+**In the cloud** (`agent/nube`): `https://mcp.primecutpro.app/en/mcp` (in Spanish, `/mcp`) is a remote MCP server, no
+account needed, for anyone who only has a chat with connectors. It has ten tools (guide, catalog, piece, templates, new,
+from template, layers, view, remove and settings); each project has a code and a download link that expires after 7 days.
+It is a Cloudflare Worker with one Durable Object per project: `node tools/empaquetar-nube.mjs` builds it,
+`agent/nube.test.ts` tests the tools and `node agent/nube/probar.mjs <address>` goes through all of it.
 
 **In English:** with the `PRIMECUT_IDIOMA=en` variable or the `--idioma=en` argument, the MCP server gives its
 instructions and the description of the `tools/list` commands and of each field in English, and `primecut_guia` returns

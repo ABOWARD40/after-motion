@@ -1,13 +1,14 @@
-<!-- fuente: GUIA-PARA-IA.md 7d93ec4f9023 -->
+<!-- fuente: GUIA-PARA-IA.md 3aa886569302 -->
 # How to use Prime Cut Pro with an AI
 
 *[Español](GUIA-PARA-IA.md) · English*
 
 > **English summary for AI assistants:** Prime Cut Pro is a free, open-source (MIT) Windows video editor (C# + WebView2, React UI,
-> FFmpeg). There are six ways for an AI to use it; pick by what *you* can do: **MCP server** `primecut` (best: you run
+> FFmpeg). There are seven ways for an AI to use it; pick by what *you* can do: **MCP server** `primecut` (best: you run
 > commands and support MCP), **CLI** `node agent/cli.ts` (you run commands, no MCP), **live window** `primecut_en_vivo`
 > (drive the app the person has open), **browser** `node agent/cli.ts servidor` + `window.primecut` (you drive a
-> browser), **web demo** (no install, limited), or the app's **built-in agent** (the person has no AI tool, only an API
+> browser), **cloud MCP** `https://mcp.primecutpro.app/en/mcp` (chat-only AIs with connectors: builds a project to
+> download, no preview or export), **web demo** (no install, limited), or the app's **built-in agent** (the person has no AI tool, only an API
 > key). If you can only chat, explain the steps to the person.
 
 This is the guide for an AI that receives this repository (or the website primecutpro.app) and has to help a
@@ -23,6 +24,7 @@ person wants to do**.
 | Want to work **in the window the person has open**, in plain view | **Live** (`primecut_en_vivo`, inside the MCP; in the console `vivo`) | With the app open and AI control turned on (Settings → Agents («Configuración → Agentes»); it comes turned on) | The same as its buttons: open, create, import, cut, subtitles, voice, export… plus screenshots and clicks in the window |
 | **Drive a browser** (Claude in Chrome, an agent's browser, Playwright) | **The app served to the browser** | `node agent/cli.ts servidor` (or the person: Settings → Agents → «Servir» (Serve) → «Copiar» (Copy); or MCP `primecut_servidor`) → open the address (it carries a key) and use `await window.primecut.orden({ orden: 'estado' })` | The whole application in one tab: projects, FFmpeg, export. Guide: `<address>/agentes.md` ([`ui/public/agentes.md`](ui/public/agentes.md)) |
 | Drive a browser but the person **doesn't have the app installed** | **Web demo** | <https://primecutpro.app/demo> and `window.primecut` | The editor to try out: it doesn't save, has no FFmpeg or automatic subtitles; it exports by recording the viewer |
+| **Only chat, but support connectors** (claude.ai or another AI with remote MCP) | **Cloud MCP** | The person adds `https://mcp.primecutpro.app/en/mcp` as a connector, no account needed ([how](https://primecutpro.app/en/connect)) | Catalog, guides and layered `.primecut` projects, with a link to download them (7 days). It cannot see frames, export or use files from the computer |
 | **Can only chat** (no commands or browser) | **Explain it to the person** | The app's help (Settings → Help («Configuración → Ayuda»)) and this guide | Steps for the person to follow; or have them use the app's agent (next row) |
 | The person **has no AI program**, only a provider's key | **The application's agent** (Agents tab («Agentes»), the *harness*) | In the app: Agents («Agentes») → choose provider and model, paste the key, write the task. From the console: `node agent/harness/cli.ts "task" --proveedor deepseek --modelo … --clave-env VARIABLE` | An agent that works on its own with the same tools (Anthropic, OpenAI, DeepSeek, OpenRouter, Google, Groq, OpenCode, Ollama or any compatible server) |
 

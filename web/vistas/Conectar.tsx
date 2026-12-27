@@ -10,7 +10,7 @@ import { ruta } from '@/lib/rutas'
 import { metadatosPagina } from '@/lib/servidor'
 import { sitio } from '@/lib/sitio'
 import { comun } from '@/lib/textos/comun'
-import { conectar } from '@/lib/textos/conectar'
+import { conectar, CONECTOR } from '@/lib/textos/conectar'
 
 /** La configuración para cualquier programa con MCP; la ruta lleva el usuario de Windows de cada uno. */
 const MCP = (usuario: string) => {
@@ -49,6 +49,34 @@ export default function Conectar({ lang }: { lang: Idioma }) {
           <div style={{ marginTop: 40 }}>
             <ConectarIA lang={lang} />
           </div>
+        </div>
+      </section>
+
+      <section className="seccion seccion--sin-abajo" aria-labelledby="nube">
+        <div className="envoltura">
+          <div className="seccion__cabeza">
+            <h2 id="nube" className="titulo-seccion">
+              {x.nube}
+            </h2>
+            <p className="entrada">{x.nubeTexto}</p>
+          </div>
+          <div className="conectar-nube">
+            <div className="conectar__linea">
+              <code>{CONECTOR[lang]}</code>
+              <Copiar texto={CONECTOR[lang]} etiquetas={etiquetas} que={x.nubeDireccion} />
+            </div>
+            <a className="enlace-suelto" href="https://claude.ai/customize/connectors">
+              {x.nubeAbrir}
+            </a>
+          </div>
+          <dl className="conectar-antes">
+            {x.nubePasos.map((paso) => (
+              <div key={paso.titulo}>
+                <dt>{paso.titulo}</dt>
+                <dd>{paso.texto}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 

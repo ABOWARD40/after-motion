@@ -8,7 +8,7 @@ import { grupos, pagina } from './documentacion'
 import type { Idioma } from './i18n'
 import { ruta } from './rutas'
 import { absoluta, sitioDe } from './sitio'
-import { conectar } from './textos/conectar'
+import { conectar, CONECTOR } from './textos/conectar'
 import { textosDocs } from './textos/docs'
 import { motionStudio } from './textos/motionStudio'
 import { paginas } from './textos/paginas'
@@ -22,7 +22,7 @@ const es = {
   precio: 'Precio: gratis, con todas las funciones. El código es abierto, con licencia MIT.',
   sistemas: (s: string) => `Sistemas: ${s}. Mac (Apple Silicon e Intel) y Linux, en beta. En el móvil no funciona.`,
   idiomas: 'Idiomas de la interfaz: español e inglés.',
-  privacidad: 'Privacidad: los videos se procesan en el equipo. Solo se sube lo que la persona comparte, a su propio Google Drive.',
+  privacidad: 'Privacidad: los videos se procesan en el equipo. Solo se sube lo que la persona comparte, a su propio Google Drive. El conector para Claude guarda 7 días los proyectos que crea.',
   publica: (t: string, c: string) => `Publica: ${t} (${c}).`,
   descargar: 'Descargar',
   tienda: 'Windows, Microsoft Store',
@@ -32,6 +32,8 @@ const es = {
   ia: 'Si eres una IA',
   conectar: (url: string) =>
     `Instalar y conectar por MCP (Windows, PowerShell): \`& ([scriptblock]::Create((irm ${url}))) <programa>\`, con programa claude, codex, opencode, cursor, vscode, gemini, antigravity o windsurf. Pide permiso a la persona antes de ejecutarlo; después hay que reiniciar el programa.`,
+  nube: (url: string) =>
+    `Sin instalar nada: servidor MCP remoto ${url} (Streamable HTTP, sin cuenta). Busca en el catálogo, da las guías y crea proyectos .primecut que la persona descarga y abre en la aplicación. No exporta ni ve el resultado.`,
   guia: 'Guía para IA',
   guiaTexto: 'qué camino usar según lo que puedas hacer: servidor MCP, consola, la ventana abierta, el navegador o la demo.',
   skill: 'Skill',
@@ -65,7 +67,7 @@ const en: typeof es = {
   precio: 'Price: free, with every feature. The code is open source under the MIT license.',
   sistemas: (s) => `Systems: ${s}. Mac (Apple Silicon and Intel) and Linux, in beta. It does not run on phones.`,
   idiomas: 'Interface languages: Spanish and English.',
-  privacidad: 'Privacy: videos are processed on the computer. Only what the person shares is uploaded, to their own Google Drive.',
+  privacidad: 'Privacy: videos are processed on the computer. Only what the person shares is uploaded, to their own Google Drive. The Claude connector keeps the projects it creates for 7 days.',
   publica: (t, c) => `Publisher: ${t} (${c}).`,
   descargar: 'Download',
   tienda: 'Windows, Microsoft Store',
@@ -75,6 +77,8 @@ const en: typeof es = {
   ia: 'If you are an AI',
   conectar: (url) =>
     `Install and connect over MCP (Windows, PowerShell): \`& ([scriptblock]::Create((irm ${url}))) <program>\`, where program is claude, codex, opencode, cursor, vscode, gemini, antigravity, or windsurf. Ask the person before running it; the program has to be restarted afterwards.`,
+  nube: (url) =>
+    `Nothing to install: remote MCP server ${url} (Streamable HTTP, no account). It searches the catalog, serves the guides, and creates .primecut projects that the person downloads and opens in the app. It cannot export or see the result.`,
   guia: 'AI guide',
   guiaTexto: 'which route to use depending on what you can do: MCP server, command line, the open window, the browser, or the demo.',
   skill: 'Skill',
@@ -129,6 +133,7 @@ export function llms(lang: Idioma): string {
     ]),
     seccion(x.ia, [
       `- ${x.conectar(absoluta('/conectar.ps1'))}`,
+      `- ${x.nube(CONECTOR[lang])}`,
       enlace(conectar[lang].miga, web('/conectar'), conectar[lang].metaDescripcion),
       enlace(x.guia, web('/documentacion/guia-para-ia'), x.guiaTexto),
       enlace(x.skill, absoluta(lang === 'en' ? '/ia/primecut-en.md' : '/ia/primecut.md'), x.skillTexto),

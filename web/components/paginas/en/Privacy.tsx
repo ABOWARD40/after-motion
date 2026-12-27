@@ -19,7 +19,7 @@ export default function Privacy() {
       miga="Privacy"
       ruta="/privacidad"
       entrada={`${sitio.nombre} is a motion graphics app that runs on your computer. It needs no account, sends no usage data and only uploads what you decide to share, to your own Google Drive. Here is exactly what it saves and when it connects to the internet.`}
-      actualizado="December 26, 2026"
+      actualizado="December 27, 2026"
     >
       <h2>Who is responsible</h2>
       <p>
@@ -31,8 +31,8 @@ export default function Privacy() {
       <ul>
         <li>You don’t need an account: we don’t ask for your name, email or phone number to use the app. Signing in with Google is optional and only used for sharing.</li>
         <li>We don’t collect usage data, statistics or crash reports. The app has no analytics or telemetry.</li>
-        <li>Your videos, photos, audio and projects are never uploaded to any server of ours. We have no servers to receive them.</li>
-        <li>We don’t sell or share personal data, because we don’t receive any.</li>
+        <li>The app never uploads your videos, photos, audio or projects to any server of ours. Only the Claude connector, if you add it, keeps the projects it creates for a few days.</li>
+        <li>We don’t sell or share personal data.</li>
       </ul>
 
       <h2>What is saved on your computer</h2>
@@ -191,6 +191,26 @@ export default function Privacy() {
         aplicación»).
       </p>
 
+      <h2>The Claude connector</h2>
+      <p>
+        It is optional and separate from the app: an address (mcp.primecutpro.app) you add to Claude or another AI so it can
+        build projects with nothing to install. It asks for no account and doesn’t know who you are.
+      </p>
+      <ul>
+        <li>
+          <strong>What it receives.</strong> What the AI sends to build the project: texts, colors, times and piece names. It
+          doesn’t receive your videos, your photos or the rest of the conversation.
+        </li>
+        <li>
+          <strong>What it keeps.</strong> The project, on Cloudflare, so you can download it. It is deleted by itself 7 days
+          after the last change.
+        </li>
+        <li>
+          <strong>Who can see it.</strong> Anyone with its link, which carries a random code. Don’t put anything in the project
+          that you don’t want to share.
+        </li>
+      </ul>
+
       <h2>Microphone</h2>
       <p>
         The app uses the microphone only when you record a voice-over. The recording is saved on your computer as just
@@ -223,7 +243,7 @@ export default function Privacy() {
 
       <h2>How to delete your data</h2>
       <p>
-        Since everything is on your computer and, if you share, in your Google Drive, you decide. Uninstalling from Apps in Windows settings removes the program
+        What the app saves is on your computer and, if you share, in your Google Drive: you decide. What the Claude connector keeps is deleted by itself after 7 days. Uninstalling from Apps in Windows settings removes the program
         but keeps your projects and settings, so you don’t lose your work. To delete everything, also remove the
         Documents\Prime Cut Pro and %LOCALAPPDATA%\Prime Cut Pro folders.
       </p>

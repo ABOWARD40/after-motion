@@ -114,7 +114,7 @@ A local motion graphics app that brings together two things:
 
 Console, MCP server and skill to create and edit projects without opening the interface, with setup for Claude Code, Gemini CLI, Codex, OpenCode, Cursor and VS Code. The MCP and the skill are also in English (`PRIMECUT_IDIOMA=en`, skill `primecut-en`); command names stay in Spanish.
 
-On the website, “Connect your AI” (primecutpro.app/en/connect) gives a text to paste into Codex, Claude, OpenCode and others: it installs the app if missing, adds the MCP and copies the skills. The automatic command is Windows-only.
+On the website, “Connect your AI” (primecutpro.app/en/connect) gives a text to paste into Codex, Claude, OpenCode and others: it installs the app if missing, adds the MCP and copies the skills. The automatic command is Windows-only. Anyone with just a chat that supports connectors adds the cloud MCP (mcp.primecutpro.app): catalog, guides and projects to download, without seeing frames or exporting.
 
 An agent that can see images can **recreate a reference video**: it analyzes the original (cuts, hits, frames, colors, audio), builds layers with all their properties and keyframes, looks at frames painted by the app itself and compares them with the original. It does not hear the audio and does not do what the app does not have. The installers include it; Node downloads by itself the first time it is needed, and whoever already had it keeps it.
 

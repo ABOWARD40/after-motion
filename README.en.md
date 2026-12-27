@@ -1,4 +1,4 @@
-<!-- fuente: README.md cdf1dd1f6721 -->
+<!-- fuente: README.md 781625ca7e0b -->
 # Prime Cut Pro
 
 *[Español](README.md) · English*
@@ -841,6 +841,7 @@ edit projects. Everything is in this repository, with no keys and no cost:
 | What | Where | What for |
 |---|---|---|
 | **MCP server** `primecut` | [`agent/mcp.ts`](agent/mcp.ts) · already configured in [`.mcp.json`](.mcp.json) | The tools (`primecut_capas`, `primecut_catalogo`, `primecut_web`…) for any editor with MCP |
+| **Cloud MCP** | `https://mcp.primecutpro.app/en/mcp` · code in [`agent/nube`](agent/nube) | A connector for Claude and other AIs, nothing to install: catalog, guides and `.primecut` projects to download. [How to add it](https://primecutpro.app/en/connect) |
 | **Skill** | [`agent/skills/primecut/SKILL.md`](agent/skills/primecut/SKILL.md) and its guides (copies in `.claude/skills` and `.agents/skills`) | How to create, recreate and review videos; [lessons](agent/skills/primecut/lecciones.md) with the mistakes already made |
 | **Console** | `node agent/cli.ts ayuda` | The same through commands, for any agent that runs commands |
 | **In a browser** | `node agent/cli.ts servidor` · or Settings → Agents → «Servir» (Serve) · or MCP `primecut_servidor` | The whole application served at `127.0.0.1` (with a key): an AI that drives a browser uses it with `window.primecut`, with projects and exporting with FFmpeg. Guide: [`ui/public/agentes.md`](ui/public/agentes.md) |

@@ -78,6 +78,9 @@
 .conectar-piezas__skill > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .conectar-piezas__skill:last-child { padding-bottom: 0; }
 
+.conectar-nube { max-width: 920px; margin-bottom: clamp(28px, 4vw, 44px); }
+.conectar-nube .enlace-suelto { display: inline-block; margin-top: 16px; }
+
 .conectar-antes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); margin: 0; }
 .conectar-antes dt { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
 .conectar-antes dd { margin: 8px 0 0; color: var(--texto-2); font-size: 15px; line-height: 22px; }

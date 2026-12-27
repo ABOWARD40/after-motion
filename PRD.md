@@ -114,7 +114,7 @@ Consola, servidor MCP y skill para crear y editar proyectos sin abrir la interfa
 
 Un agente que vea imágenes puede **recrear un video de referencia**: analiza el original (cortes, golpes, cuadros, colores, audio), monta capas con todas sus propiedades y fotogramas clave, ve cuadros pintados por la propia aplicación y los compara con el original. No oye el audio y no hace lo que la aplicación no tiene. Los instaladores lo traen; Node se descarga solo la primera vez que hace falta, y quien ya lo tenía lo conserva.
 
-En la web, «Conecta tu IA» (primecutpro.app/conectar) da un texto para pegar en Codex, Claude, OpenCode y otras: instala la aplicación si falta, añade el MCP y copia las skills. La orden automática es solo para Windows.
+En la web, «Conecta tu IA» (primecutpro.app/conectar) da un texto para pegar en Codex, Claude, OpenCode y otras: instala la aplicación si falta, añade el MCP y copia las skills. La orden automática es solo para Windows. Quien solo tiene un chat con conectores añade el MCP en la nube (mcp.primecutpro.app): catálogo, guías y proyectos para descargar, sin ver cuadros ni exportar.
 
 El agente usa además las funciones de la aplicación sobre un proyecto (transcribir, subtítulos, narrador, silencios, estabilizar, invertir, congelar, seguimiento, reencuadre, compuestos y exportar) sin abrir la ventana, y encuentra los proyectos de «Tus videos». Quedan fuera: grabar con el micrófono, crear sonidos con ElevenLabs, descargar el modelo de voz y las preferencias.
 
