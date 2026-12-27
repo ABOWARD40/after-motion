@@ -52,7 +52,7 @@ export default function Inicio({ lang }: { lang: Idioma }) {
 
   return (
     <>
-      {/* Cada sección va en su Suspense: el navegador las pone en marcha por turnos, y antes la que se toca. */}
+      {/* Cada sección va en su Suspense: el navegador las pone en marcha por turnos, y antes la que se toca (scripts/secciones.mjs). */}
       <Intro />
       <section className="portada" aria-labelledby="titulo">
         <div className="luz luz--abajo" aria-hidden="true" />

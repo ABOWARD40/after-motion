@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync, renameSync, statSync, writeFileS
 import { join } from 'node:path'
 import { CONECTAR, COPIA, MEDIOS, SEGURIDAD } from '../lib/cabeceras.ts'
 import { POR_TROZOS } from '../lib/trozos.ts'
+import { colocar, escondidas } from './secciones.mjs'
 
 const SALIDA = join(import.meta.dirname, '..', 'out')
 const archivo = (...partes) => join(SALIDA, ...partes)
@@ -33,9 +34,11 @@ const archivos = readdirSync(SALIDA, { recursive: true, withFileTypes: true })
   .filter((e) => e.isFile())
   .map((e) => join(e.parentPath, e.name))
 
-// Cloudflare cambia los correos de las páginas por «[email protected]»; entre estas marcas los deja como están.
+const fallos = []
+// Cada sección, en su sitio (secciones.mjs). Además, Cloudflare cambia los correos de las páginas por «[email protected]»; entre estas marcas los deja como están.
 for (const f of archivos.filter((f) => f.endsWith('.html') && !f.endsWith('demo.html'))) {
-  const html = readFileSync(f, 'utf8')
+  const html = colocar(readFileSync(f, 'utf8'))
+  if (escondidas(html)) fallos.push(`Quedan secciones escondidas en ${f}`)
   writeFileSync(f, html.replace(/<body[^>]*>/, '$&<!--email_off-->').replace(/<\/body>(?![\s\S]*<\/body>)/, '<!--/email_off--></body>'))
 }
 
@@ -44,7 +47,6 @@ const extensiones = [...new Set(archivos.map((f) => f.match(/\.[a-z0-9]+$/i)?.[0
 const exclude = ['/_next/*', '/og/*', ...extensiones.map((e) => `/*${e}`)]
 escribir('_routes.json', JSON.stringify({ version: 1, include: ['/*'], exclude }, null, 2))
 
-const fallos = []
 if (exclude.length > 99) fallos.push(`_routes.json admite 100 reglas y hay ${exclude.length + 1}`)
 if (archivos.length > 20_000) fallos.push(`Cloudflare Pages admite 20 000 archivos y hay ${archivos.length}`)
 for (const f of archivos) if (statSync(f).size > 25 * 1024 * 1024) fallos.push(`Pasa de 25 MB: ${f}`)
