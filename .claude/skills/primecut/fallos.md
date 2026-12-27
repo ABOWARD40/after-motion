@@ -1,4 +1,4 @@
-# Si algo falla
+# Si algo falla al trabajar con una IA
 
 ## Si algo falla
 

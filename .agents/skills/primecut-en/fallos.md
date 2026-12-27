@@ -1,4 +1,4 @@
-# If something fails
+# If something fails while working with an AI
 
 ## If something fails
 
