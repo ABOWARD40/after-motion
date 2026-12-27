@@ -9,7 +9,7 @@ import type { Idioma } from './idioma.ts'
 import { ejecutar, lista, ORDENES, type Guias } from './nube/ordenes.ts'
 import { codigoDe, CREAN, nombreDeArchivo, responder, type Taller } from './nube/protocolo.ts'
 
-const leer = (nombre: string) => readFileSync(join(ROOT, 'agent', 'nube', 'guias', nombre), 'utf8')
+const leer = (nombre: string) => readFileSync(join(ROOT, 'agent', 'nube', 'guias', nombre), 'utf8').replace(/\r\n/g, '\n')
 const guias: Guias = { es: { empezar: leer('empezar.md'), capas: 'Capas' }, en: { empezar: leer('empezar.en.md') } }
 const CODIGO = 'abcdefghijklmnopqrstuv'
 
