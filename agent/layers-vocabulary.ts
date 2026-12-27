@@ -41,8 +41,13 @@ import { ANIMATOR_NUMBERS, ANIMATOR_WORDS, CYCLE_SHAPES_ES, CURVES_ES, EASES_ES,
 import { ownFontCatalog } from './tools-letras.ts'
 import { installedFonts } from './systemfonts.ts'
 
+let muestras: string[] | undefined
+/** Donde no está la carpeta de fotos de ejemplo (el MCP en la nube), se dan sus nombres. */
+export const usarMuestras = (nombres: string[]): void => void (muestras = nombres)
+
 /** Las fotos de ejemplo que se pueden poner en una forma. */
 export function samplePhotos(): string[] {
+  if (muestras) return muestras
   const list = (folder: string, prefix: string) => {
     // En la aplicación instalada las muestras están con la interfaz compilada; si esta parte va en
     // una carpeta aparte, se buscan junto a la aplicación que se use.

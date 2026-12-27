@@ -1,0 +1,16 @@
+// El MCP en la nube. Lo construye tools/empaquetar-nube.mjs y lo publica Cloudflare con cada cambio en main.
+{
+  "name": "primecut-mcp",
+  "main": "dist/worker.js",
+  "no_bundle": true,
+  "rules": [{ "type": "ESModule", "globs": ["**/*.js"] }],
+  "compatibility_date": "2026-12-18",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "mcp.primecutpro.app", "custom_domain": true }],
+  "durable_objects": { "bindings": [{ "name": "PROYECTOS", "class_name": "Proyecto" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Proyecto"] }],
+  // Claude llama desde unas pocas direcciones que comparte todo el mundo: el freno es holgado.
+  "ratelimits": [{ "name": "FRENO", "namespace_id": "1001", "simple": { "limit": 600, "period": 60 } }],
+  "observability": { "enabled": true }
+}
