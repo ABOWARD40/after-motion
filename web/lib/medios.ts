@@ -27,6 +27,7 @@ export const medios: Record<string, Medio> = {
   'quitar-fondo': clip('avanzado/quitar-fondo', 540, 960),
   'tapar-y-seguir': clip('avanzado/tapar-zona', 1280, 800),
   'agentes-de-ia': clip('funciones/agente', 1600, 1000),
+  'motion-graphics-con-claude': clip('funciones/agente', 1600, 1000),
   'exportar-video': clip('funciones/exportar', 940, 800),
   'clips-cortos': clip('avanzado/clips-cortos', 1280, 800),
   espacios: clip('funciones/espacios', 1440, 900),

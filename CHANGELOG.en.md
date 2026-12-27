@@ -1,4 +1,4 @@
-<!-- fuente: CHANGELOG.md 795f3b5247f0 -->
+<!-- fuente: CHANGELOG.md 5967a4d81b49 -->
 # Changelog
 
 *[Español](CHANGELOG.md) · English*
@@ -12,6 +12,7 @@ What's new in each version of Prime Cut Pro, newest first. Generated from `web/l
 - If the connection drops, the automatic subtitles download picks up where it left off.
 - Pets use less battery: they rest when they are out of sight.
 - Website: it opens much faster, especially on phones.
+- Website: a page for making motion graphics with Claude, with its skill and MCP server.
 
 ## 1.10.0 — 2026-12-26
 

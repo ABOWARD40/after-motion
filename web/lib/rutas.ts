@@ -40,6 +40,7 @@ const FUNCIONES: Record<string, string> = {
   'quitar-fondo': 'background-removal',
   'tapar-y-seguir': 'cover-and-track',
   'agentes-de-ia': 'ai-agents',
+  'motion-graphics-con-claude': 'claude-motion-graphics',
   'exportar-video': 'export-video',
   'clips-cortos': 'short-clips',
   espacios: 'spaces',

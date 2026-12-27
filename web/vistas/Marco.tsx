@@ -80,7 +80,7 @@ const PALABRAS = {
 
 export function metadatosSitio(lang: Idioma): Metadata {
   const s = sitioDe(lang)
-  const titulo = lang === 'en' ? `${s.nombre}: free motion graphics for Windows` : `${s.nombre}: motion graphics gratis para Windows`
+  const titulo = lang === 'en' ? `${s.nombre}: free motion graphics and video editor` : `${s.nombre}: motion graphics y editor de video gratis`
   return metadatosPagina(lang, '/', {
     metadataBase: new URL(sitio.url),
     title: { default: titulo, template: `%s | ${s.nombre}` },

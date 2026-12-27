@@ -14,6 +14,8 @@ export type Funcion = {
   apartados: { titulo: string; texto: string }[]
   /** Una página para buscarla por lo que se quiere hacer (no una función del menú): sale en el pie, no en la barra. */
   tema?: boolean
+  /** Lo que pregunta quien llega buscándola. */
+  preguntas?: { p: string; r: string }[]
 }
 
 /** El orden en que se enseñan: primero lo que la distingue (motion graphics), el montaje al final. */
@@ -32,6 +34,7 @@ export const ORDEN = [
   'quitar-fondo',
   'tapar-y-seguir',
   'agentes-de-ia',
+  'motion-graphics-con-claude',
   'espacios',
   'exportar-video',
   'editor-de-video',
@@ -41,17 +44,15 @@ export const ORDEN = [
 const lista: Funcion[] = [
   {
     slug: 'editor-de-video',
-    nombre: 'Timeline',
-    titulo: 'Un timeline para ordenar tus piezas',
-    resumen:
-      'Tus piezas animadas, textos y clips viven en un timeline con capas, hasta 64 pistas de video y 64 de audio, y atajos de teclado.',
-    seoTitulo: 'Timeline con capas para tus motion graphics en Windows',
-    seoDescripcion:
-      'Timeline con capas para ordenar tus motion graphics: 64 pistas de video y 64 de audio, multicámara, varias líneas de tiempo, prerender y sonido 5.1.',
-    claves: ['timeline con capas', 'timeline magnético', 'pistas de video y audio', 'multicámara'],
+    nombre: 'Editor de video',
+    titulo: 'Un editor de video con motion graphics dentro',
+    resumen: 'Monta, anima y exporta en un solo programa: 940 piezas animadas, 59 plantillas, texto animado y un timeline con capas. Gratis, sin cuenta y sin marca de agua.',
+    seoTitulo: 'Editor de video gratis para PC, sin marca de agua',
+    seoDescripcion: 'Editor de video gratis para PC con 940 piezas animadas, 59 plantillas, subtítulos automáticos y exportación hasta 4K. Sin cuenta y sin marca de agua.',
+    claves: ['editor de video gratis', 'editor de video para PC', 'editor de video sin marca de agua', 'programa para editar videos', 'editor de video para Windows', 'timeline con capas', 'multicámara'],
     alt: 'Timeline de Prime Cut Pro con clips en varias pistas y el cabezal de reproducción.',
     oscura: true,
-    puntos: ['64 pistas de video y 64 de audio', 'Multicámara sincronizada por el sonido', 'Exporta sin recodificar cuando el material lo permite'],
+    puntos: ['Sin marca de agua, sin cuenta y sin límite de tiempo', '940 piezas animadas y 59 plantillas', '64 pistas de video y 64 de audio'],
     apartados: [
       {
         titulo: 'Todo en capas',
@@ -79,6 +80,12 @@ const lista: Funcion[] = [
           'La edición no es destructiva: tus videos nunca se modifican. Las vistas previas y formas de onda se guardan en caché para que reabrir un proyecto sea inmediato.',
       },
     ],
+    preguntas: [
+      { p: '¿Es gratis de verdad?', r: 'Sí. Prime Cut Pro es gratis y de código abierto, con todas las funciones incluidas.' },
+      { p: '¿Pone marca de agua?', r: 'No. El video sale limpio en todos los formatos, hasta 4K.' },
+      { p: '¿En qué equipos funciona?', r: 'En Windows 10 y 11 de 64 bits. También hay versión para Mac y Linux, en beta.' },
+      { p: '¿Necesito internet para editar?', r: 'No. Editas y exportas en tu equipo, y tus videos se quedan ahí.' },
+    ],
   },
   {
     slug: 'motion-graphics',
@@ -86,9 +93,8 @@ const lista: Funcion[] = [
     titulo: 'Motion graphics sin saber de animación',
     resumen:
       'Botones, notificaciones, mensajes, carruseles, mapas, datos y cortinas. Elige una pieza, cambia textos, colores, fotos y tu logo, y ya está en el video.',
-    seoTitulo: 'Motion graphics listos para tus videos, sin After Effects',
-    seoDescripcion:
-      '940 piezas animadas y 59 plantillas para personalizar con tus textos, colores, fotos y logo. Importa y exporta Lottie y SVG. Crea anuncios animados en Windows sin saber de animación.',
+    seoTitulo: 'Motion graphics gratis para tus videos, sin After Effects',
+    seoDescripcion: 'Programa de motion graphics gratis para PC: 940 piezas animadas y 59 plantillas que cambias con tus textos, colores, fotos y logo. Importa Lottie y SVG.',
     claves: [
       'motion graphics',
       'programa de motion graphics gratis',
@@ -140,6 +146,11 @@ const lista: Funcion[] = [
         texto:
           'Las de la aplicación, las de tu Windows y unas 2.100 libres, con buscador y favoritos. Importa tus .ttf u .otf y viajan dentro del proyecto. Las que usan las plantillas salen primero.',
       },
+    ],
+    preguntas: [
+      { p: '¿Necesito saber de animación?', r: 'No. Eliges una pieza, cambias el texto, los colores y el logo, y ya se mueve. Si quieres afinar, tienes fotogramas clave y curvas.' },
+      { p: '¿Puedo usarlas en trabajos para clientes?', r: 'Sí. Tus videos son tuyos y salen sin marca de agua.' },
+      { p: '¿Puedo llevarlas a otro editor?', r: 'Sí. Exporta con fondo transparente en ProRes 4444 o WebM, o en Lottie.' },
     ],
   },
   {
@@ -432,28 +443,12 @@ const lista: Funcion[] = [
     titulo: 'Pídelo por escrito',
     resumen:
       'Abre la pantalla Agente, escribe el video que quieres y la IA lo monta con capas, textos y sonido mientras ves cómo avanza. También funciona con Claude Code, Codex, Gemini, Cursor y otros agentes.',
-    seoTitulo: 'Crea videos con IA: escribe lo que quieres y se monta solo',
-    seoDescripcion:
-      'Pantalla Agente en Prime Cut Pro: describe el video y la IA lo monta en capas, lo revisa y te lo entrega. Usa tu clave de Anthropic, OpenAI, Google y otros, o un modelo en tu equipo. Todo se deshace con Ctrl+Z.',
-    claves: [
-      'crear video con IA',
-      'editar video con IA',
-      'agentes de IA',
-      'agente de IA para video',
-      'servidor MCP',
-      'MCP para video',
-      'motion graphics con IA',
-      'recrear video',
-      'Claude Code',
-      'Cursor',
-      'Codex',
-      'Gemini CLI',
-      'OpenAI',
-      'Anthropic',
-    ],
+    seoTitulo: 'Editor de video con IA: escribe lo que quieres y se monta',
+    seoDescripcion: 'Editor de video con IA para PC: describe el video y la IA lo monta en capas que puedes cambiar. Con tu clave o con Claude, Codex, Gemini y Cursor.',
+    claves: ['editor de video con IA', 'editar video con IA', 'crear video con IA', 'IA para editar videos', 'agente de IA para video', 'MCP para video', 'motion graphics con IA', 'Claude Code', 'Codex', 'Gemini CLI', 'Cursor'],
     alt: 'Pantalla Agente de Prime Cut Pro trabajando: la bitácora con lo que hace, los cuadros que mira, la vista previa y el timeline del video que monta.',
     oscura: true,
-    puntos: ['Pantalla Agente con tu propia clave', 'Recrea un video de referencia en capas', 'Video escrito en código, con un video por fila de una tabla (versión 1.10.0)', 'Funciona con Claude Code, Codex, Gemini, Cursor, VS Code, Windsurf, Antigravity y OpenCode', 'Todo se deshace con Ctrl+Z'],
+    puntos: ['Pantalla Agente con tu propia clave', 'Recrea un video de referencia en capas', 'Video escrito en código, con un video por fila de una tabla', 'Funciona con Claude Code, Codex, Gemini, Cursor, VS Code, Windsurf, Antigravity y OpenCode', 'Todo se deshace con Ctrl+Z'],
     apartados: [
       {
         titulo: 'Tu modelo, tu clave',
@@ -487,13 +482,45 @@ const lista: Funcion[] = [
       {
         titulo: 'Video con código',
         texto:
-          'Escribe el video en un archivo .mjs (formato, duración y capas) y sale un proyecto que retocas como cualquier otro. Con una tabla, un video por fila. Y con la capa «HTML animado» metes HTML, CSS y JavaScript dentro del video, cuadro a cuadro. Llega con la versión 1.10.0.',
+          'Escribe el video en un archivo .mjs (formato, duración y capas) y sale un proyecto que retocas como cualquier otro. Con una tabla, un video por fila. Y con la capa «HTML animado» metes HTML, CSS y JavaScript dentro del video, cuadro a cuadro.',
       },
       {
         titulo: 'Otros programas',
         texto:
           'Claude Code, Codex, Gemini, Cursor y los demás se conectan por el servidor MCP o la consola que trae Prime Cut Pro. Se encienden y se apagan desde el botón de otros programas. Pueden buscar en internet fuentes, fotos y referencias, y el servidor MCP y su guía también están en inglés.',
       },
+    ],
+    preguntas: [
+      { p: '¿Qué hace la IA y qué hago yo?', r: 'Tú describes el video; la IA lo monta en capas, lo mira y lo corrige. Después cambias lo que quieras a mano.' },
+      { p: '¿Qué IA puedo usar?', r: 'Tu clave de Anthropic, OpenAI, Google, DeepSeek y otros, o programas como Claude Code, Codex, Gemini y Cursor.' },
+      { p: '¿Me entrega un video cerrado?', r: 'No. Te entrega un proyecto: cada texto, foto y animación se puede cambiar.' },
+    ],
+  },
+  {
+    slug: 'motion-graphics-con-claude',
+    nombre: 'Motion graphics con Claude',
+    titulo: 'Claude hace el motion y tú lo retocas',
+    resumen: 'Dile a Claude qué video quieres y lo monta en Prime Cut Pro: títulos, logos, anuncios e intros animadas, en capas que puedes cambiar. Con su skill y su servidor MCP.',
+    seoTitulo: 'Motion graphics con Claude: skill y MCP gratis',
+    seoDescripcion: 'Haz motion graphics con Claude: una skill y un servidor MCP gratis con 940 piezas animadas y 59 plantillas. Pide el video y retócalo en capas.',
+    claves: ['motion graphics con Claude', 'skill de motion graphics', 'skill de Claude para video', 'MCP para video', 'Claude Code video', 'crear videos con Claude'],
+    alt: 'Un agente de IA montando un video por capas en Prime Cut Pro, con los cuadros que mira y el timeline.',
+    oscura: true,
+    tema: true,
+    puntos: ['Se conecta pegando un texto', '940 piezas animadas a su alcance', 'El resultado es un proyecto en capas'],
+    apartados: [
+      { titulo: 'Pega un texto y listo', texto: 'Copias un encargo, lo pegas en Claude y él instala Prime Cut Pro, añade el servidor MCP y copia las skills.' },
+      { titulo: 'Piezas ya diseñadas', texto: 'Claude elige entre 940 piezas, 59 plantillas, texto animado, cámaras, 3D y transiciones, y las combina con tu marca.' },
+      { titulo: 'Mira lo que hace', texto: 'Revisa los cuadros del video, encuentra lo que quedó mal y lo corrige antes de entregártelo.' },
+      { titulo: 'En capas, no cerrado', texto: 'Abres el proyecto y cambias un texto, un color o un tiempo sin volver a pedirlo.' },
+      { titulo: 'Recrea una referencia', texto: 'Dale un video que te guste y lo rehace en capas, con tu logo y tus textos.' },
+      { titulo: 'Con código, si quieres', texto: 'También escribe el video en un archivo .mjs, o anima HTML, CSS y JavaScript dentro de una capa.' },
+    ],
+    preguntas: [
+      { p: '¿Con qué versión de Claude funciona?', r: 'Con Claude Code y con la pestaña Code de Claude de escritorio. Para el chat normal hay una extensión en la página de conectar.' },
+      { p: '¿Cuánto cuesta?', r: 'Prime Cut Pro, su skill y su servidor MCP son gratis. Usas tu propia cuenta de Claude.' },
+      { p: '¿Qué le puedo pedir?', r: 'Por ejemplo: «Hazme un anuncio vertical de 15 segundos de mi cafetería» o «Anima este logo para abrir mis videos».' },
+      { p: '¿Y si uso otra IA?', r: 'También se conecta con Codex, Gemini, Cursor, VS Code, OpenCode, Windsurf y Antigravity.' },
     ],
   },
   {

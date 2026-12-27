@@ -20,6 +20,7 @@ export const versiones: Version[] = [
       'Si se corta la conexión, la descarga de los subtítulos automáticos sigue sola donde iba.',
       'Las mascotas gastan menos batería: descansan cuando no se ven.',
       'Web: abre mucho más rápido, sobre todo en el móvil.',
+      'Web: página para hacer motion graphics con Claude, con su skill y su servidor MCP.',
     ],
   },
   {

@@ -7,14 +7,14 @@ import { Animaciones } from '@/components/Animaciones'
 import { Destacados } from '@/components/Avanzado'
 import { EnAccion } from '@/components/EnAccion'
 import { BotonDescarga } from '@/components/BotonDescarga'
-import { Checks, TarjetaFuncion } from '@/components/Bloques'
+import { Checks, Preguntas, TarjetaFuncion } from '@/components/Bloques'
 import { CarruselPlantillas } from '@/components/CarruselPlantillas'
 import { JsonLd } from '@/components/JsonLd'
 import { MedioFuncion } from '@/components/MedioFuncion'
 import type { Idioma } from '@/lib/i18n'
 import { medioDe } from '@/lib/medios'
 import { contenido } from '@/lib/datos'
-import { migas } from '@/lib/esquemas'
+import { faq, migas } from '@/lib/esquemas'
 import { iconoFuncion } from '@/lib/iconos'
 import { publicada } from '@/lib/novedades'
 import { ruta } from '@/lib/rutas'
@@ -35,6 +35,9 @@ const EN_ACCION: Record<string, string[]> = {
 }
 /** Estas abren con su propio clip y los de la lista van más abajo. */
 const medioPrimero = new Set(['editor-de-video', 'motion-graphics', 'color-y-efectos'])
+
+/** Las que se hacen desde un programa de IA: su segundo botón lleva a conectarlo. */
+const conIA = new Set(['agentes-de-ia', 'motion-graphics-con-claude'])
 
 /** El slug es siempre el español, también en la página en inglés (su dirección la traduce lib/rutas). */
 type Props = { lang: Idioma; slug: string }
@@ -81,7 +84,7 @@ export default function PaginaFuncion({ lang, slug }: Props) {
           <p className="entrada">{funcion.resumen}</p>
           <div className="portada__acciones">
             <BotonDescarga lang={lang} />
-            {funcion.slug === 'agentes-de-ia' ? (
+            {conIA.has(funcion.slug) ? (
               <Link className="boton boton--borde" href={ruta(lang, '/conectar')}>
                 {conectar[lang].enlace}
               </Link>
@@ -179,6 +182,19 @@ export default function PaginaFuncion({ lang, slug }: Props) {
         </section>
       )}
 
+      {funcion.preguntas && (
+        <section className="seccion seccion--sin-abajo" aria-labelledby="dudas">
+          <div className="envoltura preguntas-dos">
+            <div className="preguntas-dos__cabeza">
+              <h2 id="dudas" className="titulo-seccion">
+                {x.preguntas}
+              </h2>
+            </div>
+            <Preguntas lang={lang} lista={funcion.preguntas} />
+          </div>
+        </section>
+      )}
+
       <section className="seccion seccion--completa" aria-labelledby="otras">
         <div className="envoltura">
           <div className="seccion__cabeza">
@@ -202,11 +218,14 @@ export default function PaginaFuncion({ lang, slug }: Props) {
       </section>
 
       <JsonLd
-        datos={migas([
+        datos={[
+          ...(funcion.preguntas ? [faq(funcion.preguntas)] : []),
+          migas([
           { nombre: c.inicio, ruta: ruta(lang, '/') },
           { nombre: miga, ruta: ruta(lang, '/funciones') },
           { nombre: funcion.nombre, ruta: ruta(lang, `/funciones/${funcion.slug}`) },
-        ])}
+          ]),
+        ]}
       />
     </>
   )

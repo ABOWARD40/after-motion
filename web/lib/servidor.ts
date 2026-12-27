@@ -16,7 +16,8 @@ export const imagenSocial = (lang: Idioma, funcion?: string) => ({
 export const versiones = (interna: string) => ({
   es: ruta('es', interna),
   en: ruta('en', interna),
-  'x-default': ruta('es', interna),
+  // Quien busca en otro idioma ve la versión en inglés.
+  'x-default': ruta('en', interna),
 })
 
 /** Lo que Google enseña entero: unos 60 caracteres de título y unos 155 de descripción. */
@@ -54,7 +55,7 @@ export function ajustarDescripcion(lang: Idioma, descripcion: string): string {
   const limpia = descripcion.replace(/\s+/g, ' ').trim()
   if (limpia.length < 20 || limpia.endsWith(':')) return recortar(s.descripcion, MAX_DESCRIPCION)
   if (limpia.length >= MIN_DESCRIPCION) return recortar(limpia, MAX_DESCRIPCION)
-  const cola = lang === 'en' ? 'Free motion graphics for Windows, no account and no cloud.' : 'Motion graphics gratis para Windows, sin cuenta y sin nube.'
+  const cola = lang === 'en' ? 'Free video editor with motion graphics, no account and no watermark.' : 'Editor de video gratis con motion graphics, sin cuenta y sin marca de agua.'
   return recortar(`${limpia.replace(/[.\s]+$/, '')}. ${cola}`, MAX_DESCRIPCION)
 }
 

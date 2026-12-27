@@ -17,6 +17,7 @@ export const iconoFuncion: Record<string, Icon> = {
   'quitar-fondo': Wand2,
   'tapar-y-seguir': EyeOff,
   'agentes-de-ia': Agent,
+  'motion-graphics-con-claude': Sparkles,
   'exportar-video': Upload,
   'clips-cortos': AudioLines,
   espacios: FolderOpen,

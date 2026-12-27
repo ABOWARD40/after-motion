@@ -11,6 +11,7 @@ Lo nuevo de cada versión de Prime Cut Pro, de la más nueva a la más vieja. Se
 - Si se corta la conexión, la descarga de los subtítulos automáticos sigue sola donde iba.
 - Las mascotas gastan menos batería: descansan cuando no se ven.
 - Web: abre mucho más rápido, sobre todo en el móvil.
+- Web: página para hacer motion graphics con Claude, con su skill y su servidor MCP.
 
 ## 1.10.0 — 2026-12-26
 

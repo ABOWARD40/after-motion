@@ -9,6 +9,7 @@ export const versiones: Version[] = [
       'If the connection drops, the automatic subtitles download picks up where it left off.',
       'Pets use less battery: they rest when they are out of sight.',
       'Website: it opens much faster, especially on phones.',
+      'Website: a page for making motion graphics with Claude, with its skill and MCP server.',
     ],
   },
   {

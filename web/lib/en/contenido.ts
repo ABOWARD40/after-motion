@@ -4,17 +4,15 @@ import { ORDEN, type Funcion } from '../contenido'
 const lista: Funcion[] = [
   {
     slug: 'editor-de-video',
-    nombre: 'Timeline',
-    titulo: 'A timeline to arrange your pieces',
-    resumen:
-      'Your animated pieces, text and clips live on a layered timeline with up to 64 video and 64 audio tracks and keyboard shortcuts.',
-    seoTitulo: 'Layered timeline for your motion graphics on Windows',
-    seoDescripcion:
-      'A layered timeline to arrange your motion graphics: 64 video and 64 audio tracks, multicam, several timelines, pre-render, and 5.1 sound.',
-    claves: ['layered timeline', 'magnetic timeline', 'video and audio tracks', 'multicam'],
+    nombre: 'Video editor',
+    titulo: 'A video editor with motion graphics inside',
+    resumen: 'Edit, animate, and export in one program: 940 animated pieces, 59 templates, animated text, and a layered timeline. Free, with no account and no watermark.',
+    seoTitulo: 'Free video editor for PC, no watermark',
+    seoDescripcion: 'Free video editor for PC with 940 animated pieces, 59 templates, automatic subtitles, and export up to 4K. No account and no watermark.',
+    claves: ['free video editor', 'video editor for PC', 'video editor no watermark', 'free video editing software', 'video editor for Windows', 'layered timeline', 'multicam'],
     alt: 'Prime Cut Pro timeline with clips on several tracks and the playhead.',
     oscura: true,
-    puntos: ['64 video and 64 audio tracks', 'Multicam synced by sound', 'Exports without re-encoding when the footage allows it'],
+    puntos: ['No watermark, no account, no time limit', '940 animated pieces and 59 templates', '64 video and 64 audio tracks'],
     apartados: [
       {
         titulo: 'Everything in layers',
@@ -42,6 +40,12 @@ const lista: Funcion[] = [
           'Editing is non-destructive: your videos are never modified. Previews and waveforms are cached, so reopening a project is instant.',
       },
     ],
+    preguntas: [
+      { p: 'Is it really free?', r: 'Yes. Prime Cut Pro is free and open source, with every feature included.' },
+      { p: 'Does it add a watermark?', r: 'No. Your video comes out clean in every format, up to 4K.' },
+      { p: 'Which computers does it run on?', r: 'Windows 10 and 11, 64-bit. There are also Mac and Linux versions, in beta.' },
+      { p: 'Do I need internet to edit?', r: 'No. You edit and export on your computer, and your videos stay there.' },
+    ],
   },
   {
     slug: 'motion-graphics',
@@ -49,9 +53,8 @@ const lista: Funcion[] = [
     titulo: 'Motion graphics without knowing animation',
     resumen:
       'Buttons, notifications, messages, carousels, maps, data, and wipes. Pick a piece, change the text, colors, photos, and your logo, and it\'s in the video.',
-    seoTitulo: 'Motion graphics ready for your videos, no After Effects',
-    seoDescripcion:
-      '940 animated pieces and 59 templates to customize with your text, colors, photos, and logo. Import and export Lottie and SVG. Make animated ads on Windows without knowing animation.',
+    seoTitulo: 'Free motion graphics software, no After Effects needed',
+    seoDescripcion: 'Free motion graphics software for PC: 940 animated pieces and 59 templates you change with your text, colors, photos, and logo. Imports Lottie and SVG.',
     claves: [
       'motion graphics',
       'free motion graphics software',
@@ -103,6 +106,11 @@ const lista: Funcion[] = [
         texto:
           'The app\'s fonts, your Windows fonts, and about 2,100 free ones, with search and favorites. Import your .ttf or .otf files and they travel inside the project. The ones templates use come first.',
       },
+    ],
+    preguntas: [
+      { p: 'Do I need to know animation?', r: 'No. Pick a piece, change the text, colors, and logo, and it already moves. To fine-tune it, you have keyframes and curves.' },
+      { p: 'Can I use them in client work?', r: 'Yes. Your videos are yours and come out with no watermark.' },
+      { p: 'Can I take them to another editor?', r: 'Yes. Export with a transparent background as ProRes 4444 or WebM, or as Lottie.' },
     ],
   },
   {
@@ -395,28 +403,12 @@ const lista: Funcion[] = [
     titulo: 'Just ask for it',
     resumen:
       'Open the Agent screen, type the video you want, and the AI builds it with layers, text, and sound while you watch it progress. It also works with Claude Code, Codex, Gemini, Cursor, and other agents.',
-    seoTitulo: 'Make videos with AI: type what you want and it builds itself',
-    seoDescripcion:
-      'Agent screen in Prime Cut Pro: describe the video and the AI builds it in layers, reviews it, and hands it over. Use your Anthropic, OpenAI, Google, and other keys, or a model on your computer. Everything undoes with Ctrl+Z.',
-    claves: [
-      'make video with AI',
-      'edit video with AI',
-      'AI agents',
-      'AI agent for video',
-      'MCP server',
-      'MCP for video editing',
-      'AI motion graphics',
-      'recreate video',
-      'Claude Code',
-      'Cursor',
-      'Codex',
-      'Gemini CLI',
-      'OpenAI',
-      'Anthropic',
-    ],
+    seoTitulo: 'AI video editor: type what you want and it builds itself',
+    seoDescripcion: 'AI video editor for PC: describe the video and the AI builds it in layers you can change. Use your own key, or Claude, Codex, Gemini, and Cursor.',
+    claves: ['AI video editor', 'edit video with AI', 'make video with AI', 'AI agent for video', 'MCP for video editing', 'AI motion graphics', 'Claude Code', 'Codex', 'Gemini CLI', 'Cursor'],
     alt: 'Prime Cut Pro Agent screen at work: the log of what it does, the frames it checks, the preview, and the timeline of the video it builds.',
     oscura: true,
-    puntos: ['Agent screen with your own key', 'Recreate a reference video in layers', 'Video written in code, with one video per table row (version 1.10.0)', 'Works with Claude Code, Codex, Gemini, Cursor, VS Code, Windsurf, Antigravity, and OpenCode', 'Everything undoes with Ctrl+Z'],
+    puntos: ['Agent screen with your own key', 'Recreate a reference video in layers', 'Video written in code, with one video per table row', 'Works with Claude Code, Codex, Gemini, Cursor, VS Code, Windsurf, Antigravity, and OpenCode', 'Everything undoes with Ctrl+Z'],
     apartados: [
       {
         titulo: 'Your model, your key',
@@ -450,13 +442,45 @@ const lista: Funcion[] = [
       {
         titulo: 'Video from code',
         texto:
-          'Write the video in an .mjs file (format, length, and layers) and you get a project you can edit like any other. With a table, one video per row. And the “Animated HTML” layer puts HTML, CSS, and JavaScript inside the video, frame by frame. Coming with version 1.10.0.',
+          'Write the video in an .mjs file (format, length, and layers) and you get a project you can edit like any other. With a table, one video per row. And the “Animated HTML” layer puts HTML, CSS, and JavaScript inside the video, frame by frame.',
       },
       {
         titulo: 'Other programs',
         texto:
           'Claude Code, Codex, Gemini, Cursor, and the rest connect through the MCP server or the console that comes with Prime Cut Pro. Turn them on and off from the other programs button. They can search the internet for fonts, photos, and references, and the MCP server and its guide are also in English (PRIMECUT_IDIOMA=en).',
       },
+    ],
+    preguntas: [
+      { p: 'What does the AI do, and what do I do?', r: 'You describe the video; the AI builds it in layers, checks it, and fixes it. Then you change anything you like by hand.' },
+      { p: 'Which AI can I use?', r: 'Your key from Anthropic, OpenAI, Google, DeepSeek, and others, or programs such as Claude Code, Codex, Gemini, and Cursor.' },
+      { p: 'Do I get a finished, locked video?', r: 'No. You get a project: every text, photo, and animation can be changed.' },
+    ],
+  },
+  {
+    slug: 'motion-graphics-con-claude',
+    nombre: 'Claude motion graphics',
+    titulo: 'Claude builds the motion, you fine-tune it',
+    resumen: 'Tell Claude the video you want and it builds it in Prime Cut Pro: titles, logos, ads, and animated intros, in layers you can change. With its own skill and MCP server.',
+    seoTitulo: 'Claude motion graphics: free skill and MCP server',
+    seoDescripcion: 'Make motion graphics with Claude: a free skill and MCP server with 940 animated pieces and 59 templates. Ask for the video, then edit it in layers.',
+    claves: ['Claude motion graphics', 'Claude motion graphics skill', 'motion graphics skill', 'Claude video skill', 'MCP video editor', 'Claude Code video', 'make videos with Claude'],
+    alt: 'An AI agent building a layered video in Prime Cut Pro, with the frames it checks and the timeline.',
+    oscura: true,
+    tema: true,
+    puntos: ['Connects by pasting one text', '940 animated pieces within reach', 'The result is a layered project'],
+    apartados: [
+      { titulo: 'Paste a text and go', texto: 'Copy a prompt, paste it into Claude, and it installs Prime Cut Pro, adds the MCP server, and copies the skills.' },
+      { titulo: 'Pieces already designed', texto: 'Claude picks from 940 pieces, 59 templates, animated text, cameras, 3D, and transitions, and combines them with your brand.' },
+      { titulo: 'It looks at its work', texto: 'It checks the frames of the video, finds what went wrong, and fixes it before handing it over.' },
+      { titulo: 'In layers, not locked', texto: 'Open the project and change a text, a color, or the timing without asking again.' },
+      { titulo: 'Recreate a reference', texto: 'Give it a video you like and it rebuilds it in layers, with your logo and your text.' },
+      { titulo: 'With code, if you want', texto: 'It can also write the video in an .mjs file, or animate HTML, CSS, and JavaScript inside a layer.' },
+    ],
+    preguntas: [
+      { p: 'Which Claude does it work with?', r: 'Claude Code and the Code tab in Claude Desktop. For the regular chat, there is an extension on the connect page.' },
+      { p: 'How much does it cost?', r: 'Prime Cut Pro, its skill, and its MCP server are free. You use your own Claude account.' },
+      { p: 'What can I ask for?', r: 'For example: “Make a 15-second vertical ad for my coffee shop” or “Animate this logo to open my videos”.' },
+      { p: 'What if I use another AI?', r: 'It also connects to Codex, Gemini, Cursor, VS Code, OpenCode, Windsurf, and Antigravity.' },
     ],
   },
   {
