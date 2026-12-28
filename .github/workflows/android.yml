@@ -71,8 +71,10 @@ jobs:
       matrix:
         include:
           # Con la otra gráfica por software (swiftshader) el propio emulador se cierra al abrir una WebView.
-          - { nombre: android-16, api: 36 }
-          - { nombre: android-14, api: 34 }
+          - { nombre: android-16, api: 36, guion: comprobar.mjs salida/PrimeCutPro-prueba.apk prueba.mp4 capturas }
+          - { nombre: android-14, api: 34, guion: comprobar.mjs salida/PrimeCutPro-prueba.apk prueba.mp4 capturas }
+          # Un video de la app en uso, con los toques a la vista.
+          - { nombre: video, api: 36, guion: grabar.mjs salida/PrimeCutPro-prueba.apk capturas/prime-cut-pro-android.mp4 capturas }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -100,7 +102,7 @@ jobs:
           heap-size: 512M
           disk-size: 8G
           emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
-          script: node movil/comprobar.mjs salida/PrimeCutPro-prueba.apk prueba.mp4 capturas
+          script: node movil/${{ matrix.guion }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

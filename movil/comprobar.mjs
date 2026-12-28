@@ -4,86 +4,16 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { abrir, adb, APP, captura, consola, dormir, enGaleria, esperar, GALERIA, pagina } from './telefono.mjs'
 
 const [apk, video, carpeta] = process.argv.slice(2)
-const APP = 'app.primecutpro.prueba'
-const GALERIA = '/sdcard/Movies/Prime Cut Pro'
 mkdirSync(carpeta, { recursive: true })
 
-const adb = (...orden) => execFileSync('adb', orden, { encoding: 'utf8', maxBuffer: 1 << 28 }).trim()
 const ffprobe = (...orden) => execFileSync('ffprobe', ['-v', 'error', ...orden], { encoding: 'utf8' }).trim()
-const dormir = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-const foto = (nombre) => writeFileSync(join(carpeta, `${nombre}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }))
+const foto = (nombre) => writeFileSync(join(carpeta, `${nombre}.png`), captura())
 const comprobar = (bien, que) => {
   if (!bien) throw new Error(`NO: ${que}`)
   console.log(`bien: ${que}`)
-}
-
-const CORTADA = 'Se cortó la conexión con la app: se cerró ella o el emulador.'
-const consola = []
-let pagina
-
-/** Habla con la página que hay dentro de la app. */
-async function conectar() {
-  for (let i = 0; i < 90; i++) {
-    try {
-      const pid = adb('shell', 'pidof', APP)
-      adb('forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`)
-      const lista = await (await fetch('http://127.0.0.1:9222/json')).json()
-      const una = lista.find((p) => p.type === 'page' && p.url.startsWith('https://localhost'))
-      if (una) {
-        const ws = new WebSocket(una.webSocketDebuggerUrl)
-        await new Promise((resolve, reject) => {
-          ws.onopen = resolve
-          ws.onerror = () => reject(new Error('sin conexión'))
-        })
-        let n = 0
-        const esperan = new Map()
-        ws.onmessage = ({ data }) => {
-          const m = JSON.parse(data)
-          if (m.id) {
-            esperan.get(m.id)?.[0](m)
-            return esperan.delete(m.id)
-          }
-          if (m.method === 'Runtime.consoleAPICalled') consola.push(`${m.params.type}: ${m.params.args.map((a) => a.value ?? a.description ?? '').join(' ')}`)
-          if (m.method === 'Runtime.exceptionThrown') consola.push(`EXCEPCIÓN: ${m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text}`)
-        }
-        const pedir = (method, params = {}) =>
-          new Promise((resolve, reject) => {
-            if (ws.readyState !== WebSocket.OPEN) return reject(new Error(CORTADA))
-            esperan.set(++n, [resolve, reject])
-            ws.send(JSON.stringify({ id: n, method, params }))
-          })
-        // Si la app o el emulador se cierran, quien espera se entera en vez de quedarse colgado.
-        ws.onclose = () => esperan.forEach(([, reject]) => reject(new Error(CORTADA)))
-        await pedir('Runtime.enable')
-        return async (expression) => {
-          const { result } = await pedir('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true })
-          if (result?.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text)
-          return result?.result?.value
-        }
-      }
-    } catch {
-      // Aún está arrancando: se vuelve a intentar.
-    }
-    await dormir(1000)
-  }
-  throw new Error('La app no abrió su página.')
-}
-
-async function esperar(expresion, que, segundos = 60) {
-  for (const fin = Date.now() + segundos * 1000; Date.now() < fin; await dormir(400)) if (await pagina(`Boolean(${expresion})`)) return console.log(`bien: ${que}`)
-  throw new Error(`NO llegó: ${que}`)
-}
-
-const abrir = async () => {
-  adb('shell', 'am', 'start', '-W', '-n', `${APP}/app.primecutpro.MainActivity`)
-  pagina = await conectar()
-}
-const boton = (texto, dentro = 'document') => `[...${dentro}.querySelectorAll('button')].find((b) => b.offsetParent && b.textContent.trim() === ${JSON.stringify(texto)})`
-const pulsar = async (elemento, que) => {
-  await esperar(elemento, `se ve ${que}`)
-  await pagina(`(${elemento}).click()`)
 }
 
 /** Exporta lo que hay abierto a 720p y devuelve el archivo que quedó en la galería, ya en este equipo. */
@@ -109,14 +39,6 @@ async function exportar(nombre, segundos) {
   adb('pull', `${GALERIA}/${nuevo}`, archivo)
   return archivo
 }
-const enGaleria = () => {
-  try {
-    return adb('shell', `ls "${GALERIA}"`).split('\n').map((l) => l.trim()).filter(Boolean)
-  } catch {
-    return []
-  }
-}
-
 try {
   console.log(`Android ${adb('shell', 'getprop', 'ro.build.version.release')}, ${adb('shell', 'dumpsys', 'package', 'com.google.android.webview').match(/versionName=\S+/)?.[0] ?? 'WebView sin versión'}`)
   adb('install', '-r', apk)
@@ -219,7 +141,7 @@ try {
   console.error(`\n${e.stack ?? e}`)
   try {
     foto('fallo')
-    console.error('En pantalla:', (await pagina?.('document.body.innerText.slice(0, 1500)')) ?? '')
+    console.error('En pantalla:', (await pagina('document.body.innerText.slice(0, 1500)')) ?? '')
   } catch (otro) {
     console.error('Tampoco se pudo mirar la pantalla:', otro.message)
   }
