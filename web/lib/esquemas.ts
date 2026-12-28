@@ -92,7 +92,8 @@ export const videoTutorial = (
   description: v.descripcion,
   thumbnailUrl: absoluta(v.portada),
   contentUrl: absoluta(v.video),
-  uploadDate: v.subido,
+  // Google pide hora y zona: con el día solo avisa de fecha no válida.
+  uploadDate: v.subido.includes('T') ? v.subido : `${v.subido}T12:00:00-04:00`,
   duration: v.duracion,
   inLanguage: locales[lang].html,
   url: absoluta(v.pagina),
