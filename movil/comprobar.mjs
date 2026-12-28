@@ -143,7 +143,7 @@ try {
   await dormir(1500)
 
   // Una plantilla de motion graphics, de principio a fin.
-  for (let n = 0; n < 4 && (await pagina(`document.querySelector('.editor').hidden === false`)); n++) {
+  for (let n = 0; n < 6 && (await pagina(`document.querySelector('.editor').hidden === false`)); n++) {
     await atras()
     await dormir(2500)
   }

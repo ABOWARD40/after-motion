@@ -72,14 +72,29 @@ export async function esperar(expresion, que, segundos = 60) {
   throw new Error(`NO llegó: ${que}`)
 }
 
+/** Veces que la app dejó de responder. */
+let esperas = 0
+
 /**
- * El botón «atrás». Antes se quita, si lo hay, el aviso de que otra app del emulador no responde (suele ser su pantalla
- * de inicio), que tapa la nuestra y se lleva la pulsación. Si la que no responde es la nuestra, se deja: es un fallo.
+ * El botón «atrás». Antes se quita, si lo hay, el aviso de que una app no responde, que se lleva la pulsación. Con la
+ * gráfica por software el emulador entero se para unos segundos al cambiar de app la primera vez (en las pilas del hilo
+ * principal solo hay dibujo del sistema), así que a la nuestra se le da una espera, como haría una persona; dos, es un fallo.
  */
 export async function atras() {
   for (let n = 0; n < 5; n++) {
     const otra = adb('shell', 'dumpsys', 'window').match(/mCurrentFocus=.*Application Not Responding: ([\w.]+)/)?.[1]
-    if (!otra || otra.startsWith('app.primecutpro')) break
+    if (!otra) break
+    if (otra.startsWith('app.primecutpro')) {
+      if (++esperas > 1) throw new Error('NO: la app dejó de responder más de una vez')
+      console.log('OJO: la app dejó de responder más de 5 s; se toca «Esperar»')
+      const boton = adb('exec-out', 'uiautomator', 'dump', '/dev/tty').match(/aerr_wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)
+      if (boton) {
+        const [x1, y1, x2, y2] = boton.slice(1).map(Number)
+        adb('shell', 'input', 'tap', String((x1 + x2) >> 1), String((y1 + y2) >> 1))
+      }
+      await dormir(3000)
+      continue
+    }
     console.log(`aviso del emulador: ${otra} no responde; se cierra`)
     adb('shell', 'am', 'force-stop', otra)
     await dormir(2000)
