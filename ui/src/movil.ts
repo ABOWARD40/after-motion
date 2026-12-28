@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 /**
  * La aplicación para el teléfono (carpeta `movil/`): la misma interfaz dentro de una app de Android, sin el programa de
  * Windows detrás. Se construye con VITE_MOVIL=1 (ver .github/workflows/android.yml). Aquí, lo que se le pide al teléfono;

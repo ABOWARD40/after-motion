@@ -19,6 +19,7 @@ const comprobar = (bien, que) => {
   console.log(`bien: ${que}`)
 }
 
+const CORTADA = 'Se cortó la conexión con la app: se cerró ella o el emulador.'
 const consola = []
 let pagina
 
@@ -40,15 +41,21 @@ async function conectar() {
         const esperan = new Map()
         ws.onmessage = ({ data }) => {
           const m = JSON.parse(data)
-          if (m.id) return esperan.get(m.id)?.(m)
+          if (m.id) {
+            esperan.get(m.id)?.[0](m)
+            return esperan.delete(m.id)
+          }
           if (m.method === 'Runtime.consoleAPICalled') consola.push(`${m.params.type}: ${m.params.args.map((a) => a.value ?? a.description ?? '').join(' ')}`)
           if (m.method === 'Runtime.exceptionThrown') consola.push(`EXCEPCIÓN: ${m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text}`)
         }
         const pedir = (method, params = {}) =>
-          new Promise((resolve) => {
-            esperan.set(++n, resolve)
+          new Promise((resolve, reject) => {
+            if (ws.readyState !== WebSocket.OPEN) return reject(new Error(CORTADA))
+            esperan.set(++n, [resolve, reject])
             ws.send(JSON.stringify({ id: n, method, params }))
           })
+        // Si la app o el emulador se cierran, quien espera se entera en vez de quedarse colgado.
+        ws.onclose = () => esperan.forEach(([, reject]) => reject(new Error(CORTADA)))
         await pedir('Runtime.enable')
         return async (expression) => {
           const { result } = await pedir('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true })
@@ -211,7 +218,11 @@ try {
   process.exitCode = 1
 } finally {
   writeFileSync(join(carpeta, 'consola.txt'), consola.join('\n'))
-  writeFileSync(join(carpeta, 'telefono.txt'), adb('logcat', '-d', '-t', '3000'))
+  try {
+    writeFileSync(join(carpeta, 'telefono.txt'), adb('logcat', '-d', '-t', '3000'))
+  } catch (e) {
+    console.error('El teléfono ya no responde:', e.message)
+  }
   console.log(`\n--- consola de la app (últimas líneas)\n${consola.slice(-40).join('\n')}`)
   setTimeout(() => process.exit(), 200)
 }
