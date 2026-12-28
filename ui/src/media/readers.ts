@@ -27,6 +27,26 @@ const QUEUE = 8
 const EMPUJONES = 120
 const micro = (seconds: number) => Math.round(seconds * 1e6)
 
+/**
+ * En Android el cuadro sigue siendo del descodificador, que puede reutilizarlo mientras espera su turno: se copia en
+ * cuanto llega. En el resto de equipos se usa tal cual.
+ */
+function propio(frame: VideoFrame): VideoFrame {
+  if (!movil) return frame
+  const lienzo = new OffscreenCanvas(frame.displayWidth, frame.displayHeight)
+  const g = lienzo.getContext('2d', { alpha: false })!
+  g.drawImage(frame, 0, 0, lienzo.width, lienzo.height)
+  // DIAGNÓSTICO, se quita antes de publicar: ¿llega ya vacío?
+  const muestra = new OffscreenCanvas(8, 8)
+  const m = muestra.getContext('2d')!
+  m.drawImage(lienzo, 0, 0, 8, 8)
+  const claro = m.getImageData(0, 0, 8, 8).data.some((v, i) => i % 4 < 3 && v > 40)
+  if (!claro) console.warn(`Video: el cuadro de ${(frame.timestamp / 1e6).toFixed(3)} s llega negro`)
+  const copia = new VideoFrame(lienzo, { timestamp: frame.timestamp, duration: frame.duration ?? undefined })
+  frame.close()
+  return copia
+}
+
 function hasIdr(data: Uint8Array, lengthSize: number): boolean {
   for (let i = 0; i + lengthSize < data.length; ) {
     let length = 0
@@ -121,7 +141,7 @@ export class VideoReader {
     const at = ramp
       ? Math.max(this.span.at, ramp.start + timeAt(ramp, time))
       : this.span.at + Math.max(0, time - this.span.from) / (this.span.speed ?? 1)
-    this.frames.push({ frame, at })
+    this.frames.push({ frame: propio(frame), at })
   }
 
   /** Da una muestra al descodificador; con `en`, como si fuera de otro instante. */
