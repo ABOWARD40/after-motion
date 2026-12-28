@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { abrir, adb, APP, buscarPlantilla, captura, consola, dormir, enGaleria, esperar, GALERIA, pagina, PLANTILLA } from './telefono.mjs'
+import { abrir, adb, APP, buscarPlantilla, captura, consola, dormir, enGaleria, esperar, GALERIA, instalar, pagina, PLANTILLA } from './telefono.mjs'
 
 const [apk, video, carpeta] = process.argv.slice(2)
 mkdirSync(carpeta, { recursive: true })
@@ -41,7 +41,7 @@ async function exportar(nombre, segundos) {
 }
 try {
   console.log(`Android ${adb('shell', 'getprop', 'ro.build.version.release')}, ${adb('shell', 'dumpsys', 'package', 'com.google.android.webview').match(/versionName=\S+/)?.[0] ?? 'WebView sin versión'}`)
-  adb('install', '-r', apk)
+  instalar(apk)
   adb('logcat', '-c')
 
   await abrir()

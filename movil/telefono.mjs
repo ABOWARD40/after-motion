@@ -72,6 +72,12 @@ export async function esperar(expresion, que, segundos = 60) {
   throw new Error(`NO llegó: ${que}`)
 }
 
+/** Instala la app. Los servicios de Google del emulador se actualizan solos al arrancar y Android cierra con ellos la app abierta: fuera. */
+export function instalar(apk) {
+  adb('shell', 'pm', 'disable-user', '--user', '0', 'com.google.android.gms')
+  adb('install', '-r', apk)
+}
+
 export async function abrir() {
   adb('shell', 'am', 'start', '-W', '-n', `${APP}/app.primecutpro.MainActivity`)
   hablar = await conectar()

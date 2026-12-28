@@ -3,7 +3,7 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { abrir, adb, APP, buscarPlantilla, captura, consola, dormir, enGaleria, esperar, GALERIA, pagina, PLANTILLA } from './telefono.mjs'
+import { abrir, adb, APP, buscarPlantilla, captura, consola, dormir, enGaleria, esperar, GALERIA, instalar, pagina, PLANTILLA } from './telefono.mjs'
 
 const [apk, salida, carpeta] = process.argv.slice(2)
 mkdirSync(carpeta, { recursive: true })
@@ -61,10 +61,10 @@ const modulo = (nombre) => `[...document.querySelectorAll('.bar .sections button
 const partes = []
 
 try {
-  adb('install', '-r', apk)
+  instalar(apk)
   adb('shell', 'settings', 'put', 'system', 'show_touches', '1')
   // Los dibujos 2D, sin la gráfica simulada del emulador, que mezcla unas portadas con otras. Un teléfono no lo necesita.
-  adb('shell', 'echo "_ --disable-accelerated-2d-canvas" > /data/local/tmp/webview-command-line')
+  adb('shell', 'echo "_ --disable-accelerated-2d-canvas --disable-gpu-rasterization --disable-partial-raster" > /data/local/tmp/webview-command-line')
   await abrir()
   await pagina(`localStorage.setItem('idioma', 'es'); setTimeout(() => location.reload(), 50)`)
   await dormir(4000)
@@ -75,7 +75,7 @@ try {
   await dormir(5000)
   await medir()
 
-  let parar = await grabar('uso')
+  const parar = await grabar('uso')
   await dormir(1800)
   await deslizar(1900, 900)
   await deslizar(1900, 1000)
@@ -101,23 +101,29 @@ try {
   await tocar(`document.querySelector('dialog[open] button[type=submit]')`, 'Exportar', 5000)
   partes.push(await parar())
 
+  // Con la pantalla casi quieta el grabador no guarda nada: el avance y el aviso van como capturas.
+  const retratar = (nombre) => {
+    const f = join(carpeta, `${nombre}.png`)
+    writeFileSync(f, captura())
+    partes.push(f)
+  }
+  await esperar(`document.querySelector('dialog[open] progress')?.value > 0.3 || document.querySelector('.movil-hecho, .movil-problema')`, 'la exportación avanza', 600)
+  await dormir(2000)
+  retratar('avance')
   await esperar(`document.querySelector('.movil-hecho, .movil-problema')`, 'la exportación termina', 900)
   const problema = await pagina(`document.querySelector('.movil-problema')?.textContent`)
   if (problema) throw new Error(`NO exportó: ${problema}`)
   await dormir(5000)
-  parar = await grabar('listo')
-  await dormir(2500)
-  partes.push(await parar())
+  retratar('listo')
   const exportado = join(carpeta, 'exportado.mp4')
   adb('pull', `${GALERIA}/${enGaleria().at(-1)}`, exportado)
   partes.push(exportado)
 
   // Todo junto, a la misma medida: la pantalla, el aviso de listo y el video que salió. El emulador va lento: de cada rato
-  // con la pantalla quieta se deja menos de un segundo, y el aviso se queda dos.
-  const ritmo = ['mpdecimate=keep=24,setpts=N/30/TB,', 'tpad=stop_mode=clone:stop_duration=2,', '']
-  const filtros = partes.map((_, i) => `[${i}:v]fps=30,${ritmo[i]}scale=${ancho}:${alto}:force_original_aspect_ratio=decrease,pad=${ancho}:${alto}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,format=yuv420p,setpts=PTS-STARTPTS[p${i}]`)
+  // con la pantalla quieta se deja menos de un segundo, y cada captura dura dos.
+  const filtros = partes.map((_, i) => `[${i}:v]fps=30,${i ? '' : 'mpdecimate=keep=24,setpts=N/30/TB,'}scale=${ancho}:${alto}:force_original_aspect_ratio=decrease,pad=${ancho}:${alto}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,format=yuv420p,setpts=PTS-STARTPTS[p${i}]`)
   const union = `${partes.map((_, i) => `[p${i}]`).join('')}concat=n=${partes.length}:v=1:a=0[v]`
-  execFileSync('ffmpeg', ['-v', 'error', '-y', ...partes.flatMap((p) => ['-i', p]), '-filter_complex', [...filtros, union].join(';'), '-map', '[v]', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-movflags', '+faststart', salida], { stdio: 'inherit' })
+  execFileSync('ffmpeg', ['-v', 'error', '-y', ...partes.flatMap((p) => (p.endsWith('.png') ? ['-loop', '1', '-t', '2', '-i', p] : ['-i', p])), '-filter_complex', [...filtros, union].join(';'), '-map', '[v]', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-movflags', '+faststart', salida], { stdio: 'inherit' })
   console.log('\nVIDEO LISTO')
 } catch (e) {
   console.error(`\n${e.stack ?? e}`)
