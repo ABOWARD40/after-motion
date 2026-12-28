@@ -89,8 +89,10 @@ try {
   await tocar(`document.querySelector('.transport .play')`, 'el botón de reproducir', 9000)
   await tocar(`document.querySelector('.transport .play')`, 'el botón de parar', 800)
   for (const nombre of ['Texto', 'Efectos']) {
-    await tocar(modulo(nombre), `el módulo ${nombre}`, 3000)
-    await deslizar(1950, 1450, 700, 1600)
+    await tocar(modulo(nombre), `el módulo ${nombre}`, 1000)
+    await esperar(`document.querySelectorAll('.library button canvas, .library button img, .library button video').length > 5`, 'salen sus fichas')
+    await dormir(9000)
+    await deslizar(1950, 1450, 700, 6000)
     adb('shell', 'input', 'keyevent', '4')
     await dormir(1000)
   }
@@ -102,6 +104,7 @@ try {
   await esperar(`document.querySelector('.movil-hecho, .movil-problema')`, 'la exportación termina', 900)
   const problema = await pagina(`document.querySelector('.movil-problema')?.textContent`)
   if (problema) throw new Error(`NO exportó: ${problema}`)
+  await dormir(5000)
   parar = await grabar('listo')
   await dormir(2500)
   partes.push(await parar())
@@ -109,8 +112,10 @@ try {
   adb('pull', `${GALERIA}/${enGaleria().at(-1)}`, exportado)
   partes.push(exportado)
 
-  // Todo junto, a la misma medida: la pantalla, el aviso de listo y el video que salió.
-  const filtros = partes.map((_, i) => `[${i}:v]fps=30,scale=${ancho}:${alto}:force_original_aspect_ratio=decrease,pad=${ancho}:${alto}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,format=yuv420p,setpts=PTS-STARTPTS[p${i}]`)
+  // Todo junto, a la misma medida: la pantalla, el aviso de listo y el video que salió. El emulador va lento: de cada rato
+  // con la pantalla quieta se deja menos de un segundo, y el aviso se queda dos.
+  const ritmo = ['mpdecimate=keep=24,setpts=N/30/TB,', 'tpad=stop_mode=clone:stop_duration=2,', '']
+  const filtros = partes.map((_, i) => `[${i}:v]fps=30,${ritmo[i]}scale=${ancho}:${alto}:force_original_aspect_ratio=decrease,pad=${ancho}:${alto}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,format=yuv420p,setpts=PTS-STARTPTS[p${i}]`)
   const union = `${partes.map((_, i) => `[p${i}]`).join('')}concat=n=${partes.length}:v=1:a=0[v]`
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...partes.flatMap((p) => ['-i', p]), '-filter_complex', [...filtros, union].join(';'), '-map', '[v]', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-movflags', '+faststart', salida], { stdio: 'inherit' })
   console.log('\nVIDEO LISTO')

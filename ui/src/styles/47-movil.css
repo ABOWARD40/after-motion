@@ -102,3 +102,8 @@ html.phone .fields > span:empty {
 html.phone .toolbar {
   background: var(--surface);
 }
+
+/* La etiqueta que sale con el ratón: con el dedo no hace falta y se quedaba encima de la barra. */
+html.phone .tool::after {
+  display: none;
+}
