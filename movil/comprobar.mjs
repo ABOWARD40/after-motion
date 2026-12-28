@@ -126,12 +126,15 @@ try {
   foto('6-elegir-archivos')
   comprobar(/documentsui|photopicker|providers.media|resolver/i.test(adb('shell', 'dumpsys', 'activity', 'activities').match(/ResumedActivity.*/g)?.join() ?? ''), 'se abre el selector de Android')
   adb('shell', 'input', 'keyevent', '4')
+  // El emulador puede tardar en devolver la pantalla a la app: hasta entonces, otro «atrás» se perdería.
+  for (let n = 0; n < 30 && !/ResumedActivity.*app\.primecutpro/.test(adb('shell', 'dumpsys', 'activity', 'activities')); n++) await dormir(1000)
   await dormir(1500)
 
   // Una plantilla de motion graphics, de principio a fin.
-  adb('shell', 'input', 'keyevent', '4')
-  await dormir(1000)
-  if (await pagina(`document.querySelector('.editor').hidden === false`)) adb('shell', 'input', 'keyevent', '4')
+  for (let n = 0; n < 4 && (await pagina(`document.querySelector('.editor').hidden === false`)); n++) {
+    adb('shell', 'input', 'keyevent', '4')
+    await dormir(2500)
+  }
   await esperar(`document.querySelector('.home .ready-grid button')`, 'el inicio enseña las plantillas')
   await buscarPlantilla()
   await pagina(`${PLANTILLA}.scrollIntoView({ block: 'center' })`)
@@ -142,6 +145,8 @@ try {
   foto('8-plantilla')
   const plantilla = await exportar('9-plantilla', 600)
   console.log(`plantilla: ${ffprobe('-show_entries', 'stream=codec_name,width,height,nb_frames,duration', '-of', 'csv=p=0', plantilla).replaceAll('\n', ' | ')}`)
+  const trabada = adb('logcat', '-d', '-s', 'ActivityManager:E').match(/ANR in app\.primecutpro/g)?.length ?? 0
+  if (trabada) console.log(`OJO: la app dejó de responder ${trabada} veces más de 5 s`)
   console.log('\nTODO BIEN')
 } catch (e) {
   console.error(`\n${e.stack ?? e}`)
