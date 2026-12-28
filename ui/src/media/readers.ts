@@ -1,5 +1,4 @@
 import { timeAt, type Ramp } from '../model/ramp'
-import { movil } from '../movil.ts'
 import type { Demuxed, MediaSample } from './demux'
 import type { BlockCache } from './source'
 import { Stretcher } from './stretch'
@@ -22,22 +21,8 @@ export interface QueuedFrame {
 }
 
 const EPS = 0.0005
-/** En el teléfono, menos por delante: cada cuadro se guarda entero (ver `propio`). */
-const QUEUE = movil ? 4 : 8
+const QUEUE = 8
 const micro = (seconds: number) => Math.round(seconds * 1e6)
-
-/**
- * En Android el cuadro sigue siendo del descodificador: al vaciarlo, al final del clip, los que esperaban su turno salían
- * en negro o repetidos. Se copia en cuanto llega. En el resto de equipos se usa tal cual.
- */
-function propio(frame: VideoFrame): VideoFrame {
-  if (!movil) return frame
-  const lienzo = new OffscreenCanvas(frame.displayWidth, frame.displayHeight)
-  lienzo.getContext('2d', { alpha: false })!.drawImage(frame, 0, 0, lienzo.width, lienzo.height)
-  const copia = new VideoFrame(lienzo, { timestamp: frame.timestamp, duration: frame.duration ?? undefined })
-  frame.close()
-  return copia
-}
 
 function hasIdr(data: Uint8Array, lengthSize: number): boolean {
   for (let i = 0; i + lengthSize < data.length; ) {
@@ -64,8 +49,8 @@ export class VideoReader {
   private pumping = false
   private closed = false
   private ready: Promise<void>
-  /** Hasta qué instante del original ha entregado el descodificador. */
-  private llegado = -1
+  /** Los últimos cuadros que entregó, para contar qué pasó si algo falla. */
+  private llegados: string[] = []
 
   constructor(
     private media: Demuxed,
@@ -76,7 +61,7 @@ export class VideoReader {
   ) {
     this.decoder = new VideoDecoder({
       output: (frame) => this.accept(frame),
-      error: (e) => (this.error = e),
+      error: (e) => this.fallo(e),
     })
     // HEVC solo se puede con la gráfica.
     const conProcesador = sinGrafica && !/^h(ev|vc)1/.test(media.videoConfig!.codec)
@@ -113,10 +98,15 @@ export class VideoReader {
     this.next = 0
   }
 
+  private fallo(e: Error): void {
+    if (!this.error) console.warn(`Video: ${e.name}: ${e.message} (muestra ${this.next} de ${this.last}, en cola ${this.frames.length}; entregó ${this.llegados.join(' ')})`)
+    this.error = e
+  }
+
   private accept(frame: VideoFrame): void {
     const time = frame.timestamp / 1e6
+    this.llegados = [...this.llegados.slice(-15), time.toFixed(3)]
     const duration = (frame.duration ?? 33_333) / 1e6
-    this.llegado = Math.max(this.llegado, time)
     if (this.closed || time + duration <= this.span.from + EPS || time >= this.span.to - EPS) {
       frame.close()
       return
@@ -125,7 +115,7 @@ export class VideoReader {
     const at = ramp
       ? Math.max(this.span.at, ramp.start + timeAt(ramp, time))
       : this.span.at + Math.max(0, time - this.span.from) / (this.span.speed ?? 1)
-    this.frames.push({ frame: propio(frame), at })
+    this.frames.push({ frame, at })
   }
 
   async pump(): Promise<void> {
@@ -150,12 +140,11 @@ export class VideoReader {
       }
       if (!this.closed && this.next > this.last) {
         await this.decoder.flush()
-        const ultimo = this.media.video[this.last]?.time ?? 0
-        if (this.llegado < ultimo - 0.2) console.warn(`Video: el descodificador acabó en ${this.llegado.toFixed(3)} s y el clip sigue hasta ${ultimo.toFixed(3)} s.`)
+        console.info(`Video: descodificado hasta ${this.llegados.join(' ')}; en cola ${this.frames.length}`)
         this.done = true
       }
     } catch (e) {
-      if (!this.closed) this.error = e as Error
+      if (!this.closed) this.fallo(e as Error)
     } finally {
       this.pumping = false
     }

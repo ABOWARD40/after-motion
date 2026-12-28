@@ -1112,7 +1112,8 @@ export class Player {
       }
       const head = queue[0]
       // Al exportar, el cuadro que toca se sabe cuando ya llegó el siguiente (o no hay más): si no, saldría uno viejo.
-      if (this.capturing && queue.length < 2 && !reader.done && !reader.error) {
+      // Tampoco vale si el lector falló: capture lo abre otra vez, en lugar de repetir el último hasta el final.
+      if (this.capturing && queue.length < 2 && !reader.done) {
         waiting = true
         continue
       }
@@ -1134,7 +1135,7 @@ export class Player {
         const queue2 = reader2.frames
         while (forward && queue2.length > 1 && queue2[1].at <= this.time + 0.004) queue2.shift()!.frame.close()
         const head2 = queue2[0]
-        if (this.capturing && queue2.length < 2 && !reader2.done && !reader2.error) {
+        if (this.capturing && queue2.length < 2 && !reader2.done) {
           waiting = true
           continue
         }
