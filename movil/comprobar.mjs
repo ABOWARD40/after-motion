@@ -85,7 +85,12 @@ try {
   comprobar(Math.abs(volumen - original) < 1.5, 'suena igual de fuerte que el original')
   const parecido = Number(medir('-i', hecho, '-i', video, '-lavfi', '"[0:v][1:v]ssim"').match(/All:(\S+)/)?.[1])
   console.log(`parecido con el original: ${parecido}`)
-  comprobar(parecido > 0.9, 'cada cuadro es el que toca')
+  // Uno a uno: en el promedio no se nota que los últimos salgan en negro o repetidos.
+  const uno = medir('-i', hecho, '-i', video, '-lavfi', '"[0:v][1:v]ssim=stats_file=-"').matchAll(/^n:(\d+) .*All:(\S+)/gm)
+  const cuadros = [...uno].map(([, n, v]) => [Number(n), Number(v)])
+  const malos = cuadros.filter(([, v]) => v < 0.95)
+  console.log(`el peor de ${cuadros.length} cuadros: ${Math.min(...cuadros.map(([, v]) => v))}${malos.length ? `; mal: ${malos.map(([n]) => n).join(', ')}` : ''}`)
+  comprobar(cuadros.length === 90 && !malos.length, 'cada cuadro es el que toca')
 
   // «Atrás» cierra la hoja y después vuelve al inicio.
   adb('shell', 'input', 'keyevent', '4')

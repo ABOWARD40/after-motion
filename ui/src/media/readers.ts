@@ -1,4 +1,5 @@
 import { timeAt, type Ramp } from '../model/ramp'
+import { movil } from '../movil.ts'
 import type { Demuxed, MediaSample } from './demux'
 import type { BlockCache } from './source'
 import { Stretcher } from './stretch'
@@ -21,8 +22,22 @@ export interface QueuedFrame {
 }
 
 const EPS = 0.0005
-const QUEUE = 8
+/** En el teléfono, menos por delante: cada cuadro se guarda entero (ver `propio`). */
+const QUEUE = movil ? 4 : 8
 const micro = (seconds: number) => Math.round(seconds * 1e6)
+
+/**
+ * En Android el cuadro sigue siendo del descodificador: al vaciarlo, al final del clip, los que esperaban su turno salían
+ * en negro o repetidos. Se copia en cuanto llega. En el resto de equipos se usa tal cual.
+ */
+function propio(frame: VideoFrame): VideoFrame {
+  if (!movil) return frame
+  const lienzo = new OffscreenCanvas(frame.displayWidth, frame.displayHeight)
+  lienzo.getContext('2d', { alpha: false })!.drawImage(frame, 0, 0, lienzo.width, lienzo.height)
+  const copia = new VideoFrame(lienzo, { timestamp: frame.timestamp, duration: frame.duration ?? undefined })
+  frame.close()
+  return copia
+}
 
 function hasIdr(data: Uint8Array, lengthSize: number): boolean {
   for (let i = 0; i + lengthSize < data.length; ) {
@@ -49,6 +64,8 @@ export class VideoReader {
   private pumping = false
   private closed = false
   private ready: Promise<void>
+  /** Hasta qué instante del original ha entregado el descodificador. */
+  private llegado = -1
 
   constructor(
     private media: Demuxed,
@@ -99,6 +116,7 @@ export class VideoReader {
   private accept(frame: VideoFrame): void {
     const time = frame.timestamp / 1e6
     const duration = (frame.duration ?? 33_333) / 1e6
+    this.llegado = Math.max(this.llegado, time)
     if (this.closed || time + duration <= this.span.from + EPS || time >= this.span.to - EPS) {
       frame.close()
       return
@@ -107,7 +125,7 @@ export class VideoReader {
     const at = ramp
       ? Math.max(this.span.at, ramp.start + timeAt(ramp, time))
       : this.span.at + Math.max(0, time - this.span.from) / (this.span.speed ?? 1)
-    this.frames.push({ frame, at })
+    this.frames.push({ frame: propio(frame), at })
   }
 
   async pump(): Promise<void> {
@@ -132,6 +150,8 @@ export class VideoReader {
       }
       if (!this.closed && this.next > this.last) {
         await this.decoder.flush()
+        const ultimo = this.media.video[this.last]?.time ?? 0
+        if (this.llegado < ultimo - 0.2) console.warn(`Video: el descodificador acabó en ${this.llegado.toFixed(3)} s y el clip sigue hasta ${ultimo.toFixed(3)} s.`)
         this.done = true
       }
     } catch (e) {
