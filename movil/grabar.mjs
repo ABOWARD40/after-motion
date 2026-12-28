@@ -3,7 +3,7 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { abrir, adb, APP, captura, consola, dormir, enGaleria, esperar, GALERIA, pagina } from './telefono.mjs'
+import { abrir, adb, APP, buscarPlantilla, captura, consola, dormir, enGaleria, esperar, GALERIA, pagina, PLANTILLA } from './telefono.mjs'
 
 const [apk, salida, carpeta] = process.argv.slice(2)
 mkdirSync(carpeta, { recursive: true })
@@ -63,11 +63,16 @@ const partes = []
 try {
   adb('install', '-r', apk)
   adb('shell', 'settings', 'put', 'system', 'show_touches', '1')
+  // Los dibujos 2D, sin la gráfica simulada del emulador, que mezcla unas portadas con otras. Un teléfono no lo necesita.
+  adb('shell', 'echo "_ --disable-accelerated-2d-canvas" > /data/local/tmp/webview-command-line')
   await abrir()
   await pagina(`localStorage.setItem('idioma', 'es'); setTimeout(() => location.reload(), 50)`)
   await dormir(4000)
   await esperar(`document.querySelector('.home .ready-grid button')`, 'el inicio, en español')
   await dormir(6000)
+  await buscarPlantilla()
+  await pagina(`document.querySelector('.home-bar, .home').scrollIntoView({ block: 'start' })`)
+  await dormir(5000)
   await medir()
 
   let parar = await grabar('uso')
@@ -76,9 +81,9 @@ try {
   await deslizar(1900, 1000)
   await deslizar(900, 2000)
   await deslizar(900, 2100, 500, 1200)
-  await pagina(`document.querySelector('.home .ready-grid').scrollIntoView({ behavior: 'smooth', block: 'center' })`)
-  await dormir(1500)
-  await tocar(`document.querySelector('.home .ready-grid button')`, 'la primera plantilla', 1000)
+  await pagina(`${PLANTILLA}.scrollIntoView({ behavior: 'smooth', block: 'center' })`)
+  await dormir(2500)
+  await tocar(PLANTILLA, 'la plantilla de lanzamiento', 1000)
   await esperar(`!document.querySelector('.editor').hidden && document.querySelector('.bar .primary:not(:disabled)')`, 'se abre en el editor')
   await dormir(2500)
   await tocar(`document.querySelector('.transport .play')`, 'el botón de reproducir', 9000)

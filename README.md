@@ -65,6 +65,9 @@ incluido; la primera vez macOS pide permiso en Ajustes del Sistema → Privacida
 para Linux»); cómo están hechas y lo que aún no tienen, en [mac/LEEME.md](mac/LEEME.md). En el navegador hay además una [demo](https://primecutpro.app/demo)
 con el editor.
 
+**Android (en pruebas):** el editor en el teléfono, con los proyectos guardados en él y los videos exportados a su galería.
+Se arma y se prueba en GitHub (Actions → «Versión para Android»); cómo está hecha, en [movil/README.md](movil/README.md).
+
 ## Índice
 
 | Empezar | Crear | Sonido y salida | Para desarrollar |

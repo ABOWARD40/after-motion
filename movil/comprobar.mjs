@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { abrir, adb, APP, captura, consola, dormir, enGaleria, esperar, GALERIA, pagina } from './telefono.mjs'
+import { abrir, adb, APP, buscarPlantilla, captura, consola, dormir, enGaleria, esperar, GALERIA, pagina, PLANTILLA } from './telefono.mjs'
 
 const [apk, video, carpeta] = process.argv.slice(2)
 mkdirSync(carpeta, { recursive: true })
@@ -128,13 +128,14 @@ try {
   await dormir(1000)
   if (await pagina(`document.querySelector('.editor').hidden === false`)) adb('shell', 'input', 'keyevent', '4')
   await esperar(`document.querySelector('.home .ready-grid button')`, 'el inicio enseña las plantillas')
-  await pagina(`document.querySelector('.home .ready-grid').scrollIntoView()`)
+  await buscarPlantilla()
+  await pagina(`${PLANTILLA}.scrollIntoView({ block: 'center' })`)
   await dormir(4000)
   foto('7-plantillas')
-  await pagina(`document.querySelector('.home .ready-grid button').click()`)
+  await pagina(`${PLANTILLA}.click()`)
   await dormir(6000)
   foto('8-plantilla')
-  const plantilla = await exportar('9-plantilla', 900)
+  const plantilla = await exportar('9-plantilla', 600)
   console.log(`plantilla: ${ffprobe('-show_entries', 'stream=codec_name,width,height,nb_frames,duration', '-of', 'csv=p=0', plantilla).replaceAll('\n', ' | ')}`)
   console.log('\nTODO BIEN')
 } catch (e) {

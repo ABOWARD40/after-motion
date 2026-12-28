@@ -3,6 +3,7 @@
  * ratón) y en el timeline del agente (AgentTimeline.tsx, solo para mirar): la regla, las pistas, los clips con sus
  * imágenes, ondas y curvas de volumen, transiciones, animaciones, marcadores y el nombre de cada pista.
  */
+import { phone } from '../demo.ts'
 import { LAYER_FX } from '../model/layerfx'
 import { touchedOf } from '../model/touched'
 import { animationTime, loopOf, motionOf } from '../model/anim'
@@ -457,8 +458,8 @@ export function drawTimeline(
       g.fillStyle = ink.hint
       g.fillText(
         lane > 0
-          ? tr('Arrastra aquí un video (desde la biblioteca o desde la pista principal)')
-          : tr('Arrastra aquí música, efectos o el sonido de un video'),
+          ? tr(phone ? 'Videos, textos y piezas' : 'Arrastra aquí un video (desde la biblioteca o desde la pista principal)')
+          : tr(phone ? 'Música y sonidos' : 'Arrastra aquí música, efectos o el sonido de un video'),
         GUTTER + 12,
         rows.top(lane) + rowHeight(lane) / 2,
       )

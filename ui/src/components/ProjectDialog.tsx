@@ -3,6 +3,7 @@ import { Copy, Download, FolderInput, ImagePlus, PackageOpen, Upload } from '../
 import { useEffect, useState } from 'react'
 import { commands } from '../commands'
 import { RATIOS } from '../model/compose'
+import { movil } from '../movil'
 import { MOST_PROJECT_BLUR } from '../model/blur'
 import { TAKES_LOGO } from '../model/graphics'
 import { duration } from '../model/timeline'
@@ -120,6 +121,8 @@ export function ProjectSettings() {
           {branded.length ? `Se pone en las ${branded.length} piezas del video que enseñan una marca.` : 'Este video no tiene piezas con marca.'}
         </p>
 
+        {!movil && (
+          <>
         <label>Archivos</label>
         <span>
           {order.length} en el proyecto{missing ? ` · ${missing} sin encontrar` : ''}
@@ -151,6 +154,8 @@ export function ProjectSettings() {
         <button type="button" className="secondary" onClick={pickInterchange} title="Abre un XML o una EDL de otro editor en un video nuevo">
           <Download size={14} /> Traer XML o EDL…
         </button>
+          </>
+        )}
       </div>
     </form>
   )

@@ -77,6 +77,17 @@ export async function abrir() {
   hablar = await conectar()
 }
 
+/** Las plantillas llegan por tandas al bajar: carga la lista hasta dar con la de 10 s, que es propia y se exporta pronto. */
+export const PLANTILLA = `[...document.querySelectorAll('.home .ready-grid button')].find((b) => /^(Plantilla: lanzamiento|Template: launch)$/.test(b.querySelector('strong').textContent))`
+export async function buscarPlantilla() {
+  for (let i = 0; i < 80; i++) {
+    if (await pagina(`Boolean(${PLANTILLA})`)) return
+    await pagina(`document.querySelector('.home .ready-grid')?.scrollIntoView({ block: 'end' })`)
+    await dormir(500)
+  }
+  throw new Error('NO llegó: la plantilla de lanzamiento')
+}
+
 export const enGaleria = () => {
   try {
     return adb('shell', `ls "${GALERIA}"`).split('\n').map((l) => l.trim()).filter(Boolean)

@@ -9,7 +9,7 @@ detrás. Los proyectos y los videos se guardan en el teléfono y el video se exp
 - `ui/src/movilAtras.ts`: el botón «atrás».
 
 Se compila y se prueba en GitHub: [`android.yml`](../.github/workflows/android.yml) construye la APK de prueba, la instala en
-un teléfono virtual, monta y exporta un video y comprueba el archivo (`movil/comprobar.mjs`). Necesita Android 10 o posterior.
+un teléfono virtual, monta y exporta un video y comprueba el archivo (`movil/comprobar.mjs`); también graba un video de la app en uso (`movil/grabar.mjs`). Necesita Android 10 o posterior.
 
 En un equipo con Android Studio:
 

@@ -41,3 +41,64 @@ html.phone.movil .app {
 .movil-export progress {
   width: 100%;
 }
+
+/* Configuración en un teléfono: los apartados arriba, deslizando de lado, y cada opción a todo el ancho. */
+html.phone .glass.help {
+  width: calc(100vw - 16px);
+  height: calc(100dvh - 24px - env(safe-area-inset-top, 0px));
+}
+
+html.phone .settings {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+html.phone .settings nav {
+  flex-direction: row;
+  gap: 4px;
+  padding: 8px 12px;
+  border-right: 0;
+  border-bottom: 1px solid var(--line);
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+html.phone .settings nav button {
+  min-height: 40px;
+  padding: 7px 12px;
+  white-space: nowrap;
+}
+
+html.phone .settings-page {
+  padding: 8px 16px 20px;
+}
+
+/* En los formularios, el nombre encima de su campo: de lado a lado no caben. */
+html.phone .settings-page .fields:not(.theme-panel .fields),
+html.phone .sheet .fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html.phone .settings-page .fields:not(.theme-panel .fields) > *,
+html.phone .sheet .fields > * {
+  grid-column: 1;
+}
+
+html.phone .settings-page .fields:not(.theme-panel .fields) > label:not(:first-child) {
+  margin-top: 8px;
+}
+
+html.phone .fields select,
+html.phone .fields input[type='text'] {
+  min-height: 40px;
+}
+
+html.phone .fields > span:empty {
+  display: none;
+}
+
+/* La barra se desliza en su propia capa: sin fondo, algunos teléfonos dejan ver detrás restos de otra parte. */
+html.phone .toolbar {
+  background: var(--surface);
+}

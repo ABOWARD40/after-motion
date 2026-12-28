@@ -13,6 +13,7 @@
 
 .ready-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   justify-items: start;
   gap: 2px;

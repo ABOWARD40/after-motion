@@ -1,4 +1,4 @@
-<!-- fuente: README.md 781625ca7e0b -->
+<!-- fuente: README.md f12833ccd4e6 -->
 # Prime Cut Pro
 
 *[Español](README.md) · English*
@@ -66,6 +66,9 @@ included; the first time, macOS asks for permission in System Settings → Priva
 `.deb` (x64 and ARM64), with the system's FFmpeg and zenity. They are built on GitHub (Actions → «Versión para Mac» /
 «Versión para Linux»); how they are made and what they still lack, in [mac/README.en.md](mac/README.en.md). In the browser there is also a
 [demo](https://primecutpro.app/demo) with the editor.
+
+**Android (in testing):** the editor on the phone, with the projects stored on it and the videos exported to its gallery.
+It is built and tried on GitHub (Actions → «Versión para Android»); how it is made, in [movil/README.en.md](movil/README.en.md).
 
 ## Contents
 

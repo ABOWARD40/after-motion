@@ -1,4 +1,4 @@
-<!-- fuente: CHANGELOG.md 1e0a8e116de3 -->
+<!-- fuente: CHANGELOG.md c1e39a34c88a -->
 # Changelog
 
 *[Español](CHANGELOG.md) · English*
@@ -9,6 +9,7 @@ What's new in each version of Prime Cut Pro, newest first. Generated from `web/l
 ## 1.10.1 — in preparation
 
 - Claude connector: ask for a video and download the project ready to open, with nothing to install in your AI.
+- Prime Cut Pro for Android, in testing: create, animate and export your videos from your phone.
 - Pets with glasses, a mask or an eye patch look sideways and their eyes stay inside.
 - If the connection drops, the automatic subtitles download picks up where it left off.
 - Pets use less battery: they rest when they are out of sight.
