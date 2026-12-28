@@ -8,6 +8,7 @@ Lo nuevo de cada versión de Prime Cut Pro, de la más nueva a la más vieja. Se
 ## 1.10.1 — en preparación
 
 - Conector para Claude: pide un video y descarga el proyecto listo para abrir, sin instalar nada en tu IA.
+- Prime Cut Pro para Android, en pruebas: crea, anima y exporta tus videos desde el teléfono.
 - Las mascotas con gafas, antifaz o parche miran a los lados sin que los ojos se salgan.
 - Si se corta la conexión, la descarga de los subtítulos automáticos sigue sola donde iba.
 - Las mascotas gastan menos batería: descansan cuando no se ven.

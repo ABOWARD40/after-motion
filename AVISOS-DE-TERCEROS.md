@@ -34,7 +34,7 @@ igual en cualquier equipo. Se irán sustituyendo por material propio o con licen
 | Node.js (se descarga cuando hace falta, de nodejs.org) | No viaja con la aplicación | MIT y otras ([`tools/licencias`](tools/licencias/Node-LICENSE.txt)) |
 | FFmpeg (solo en los instaladores de Windows y Mac, no en este repositorio) | Instaladores | GPL: quien reparta ese instalador tiene que cumplirla (ofrecer su código fuente) |
 | whisper.cpp (`whisper-cli`, para los subtítulos automáticos en Mac y Linux) | Se compila al empaquetar | MIT |
-| Paquetes de npm y NuGet | `package.json` de cada parte, `*.csproj` | Las de cada paquete (MIT, Apache-2.0, BSD…) |
+| Paquetes de npm y NuGet | `package.json` de cada parte, `*.csproj` | Las de cada paquete (MIT, Apache-2.0, BSD…; mediabunny, que escribe el MP4 en Android, MPL-2.0) |
 | Las letras que se descargan al usarlas | No están en el repositorio | Las de Google Fonts (OFL o Apache-2.0) |
 
 `biblioteca-mocks/` son escenas originales generadas con IA para este proyecto (ver su `LEEME.md`) y van con la

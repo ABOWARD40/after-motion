@@ -128,7 +128,8 @@ The agent also uses the app's features on a project (transcribe, subtitles, narr
 | Mac version | Done, in beta: it is installed and opened on a GitHub Mac every time it is built (see §10 and `mac/README.en.md`) |
 | Linux version | Done, in beta: AppImage and .deb; it is installed and used on a GitHub Linux every time it is built (see §10) |
 | Open source so others can create elements | Done: MIT since 12/8/2026 (see `CONTRIBUTING.en.md`) |
-| Mobile, own cloud | No |
+| Android version | In testing: an APK built and used on a virtual phone on GitHub; not published on Google Play (see §10) |
+| iPhone, own cloud | No |
 | Several people editing the same project at once | No: it is edited in turns |
 | Cinema RAW (BRAW, R3D) | No: they require each brand's closed software. ProRes RAW opens with the bundled FFmpeg |
 | 3D camera tracking | Not for now |
@@ -249,6 +250,7 @@ What is left to improve: startup (the window waits for WebView2) and the interfa
 | Whole app | Self-tests inside the window (`--selftest`) and scripts in `tests/`; `tests/autoprueba.ps1` launches them and fails if a check does not pass |
 | On every push (GitHub Actions) | Types, linter, all tests, build and the whole app opened with the `home` self-test |
 | Mac and Linux (by hand, Actions) | «Versión para Mac» and «Versión para Linux» build the packages and try them: the `.dmg` or the `.deb` is installed, the window is opened and the app is used from start to finish (importing, editing, subtitles, exporting in seven formats); on Mac it also updates itself. Screenshots are kept |
+| Android (Actions) | «Versión para Android» builds the APK and uses it on Android 16 and 14: it creates a video, exports it to the gallery, checks frames, sound and likeness to the original, closes the app and opens it again. Screenshots and a video are kept |
 
 ## 9. Distribution and rights
 
@@ -270,7 +272,7 @@ What is left to improve: startup (the window waits for WebView2) and the interfa
 | 5 | Repeat the recreation test with DeepSeek (it spends credits from its API) |
 | 6 | Real HDR in the viewer, and HDR export in sections with filters or effects over the video |
 | 7 | Performance: startup under 2 s and less memory with long projects (see §7) |
-| 8 | Try the Mac and Linux packages on more real machines |
+| 8 | Try the Mac and Linux packages on more real machines, and the Android app on real phones before taking it to Google Play |
 | 9 | 3D models: play the animations they bring and read compressed ones (Draco) |
 | 10 | On-demand sounds: the system works but there is no published catalog; still to decide where to host the sounds |
 | 11 | Video with code: export it without the app installed (today it uses its windowless export, which shows nothing on screen) |

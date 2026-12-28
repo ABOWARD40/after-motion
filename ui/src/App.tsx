@@ -40,6 +40,7 @@ import { isBlank } from './model/background'
 import { useAnimationDialog } from './animationTools'
 import { checkForUpdatesLater } from './updates'
 import { demo, DESCARGAR, phone } from './demo'
+import { movil } from './movil'
 
 // Lo que no se ve al abrir viaja en su propio archivo y se carga la primera vez que se usa. La
 // portada trae los catálogos de plantillas; los diálogos, lo suyo (exportar, fotos, voz…).
@@ -52,6 +53,7 @@ const FranjaCompartido = lazy(() => import('./components/Compartir').then((m) =>
 const AnimationDialog = lazy(() => import('./components/AnimationDialog').then((m) => ({ default: m.AnimationDialog })))
 const ExportDialog = lazy(() => import('./components/ExportDialog').then((m) => ({ default: m.ExportDialog })))
 const DemoExport = lazy(() => import('./components/DemoExport').then((m) => ({ default: m.DemoExport })))
+const MovilExport = lazy(() => import('./components/MovilExport').then((m) => ({ default: m.MovilExport })))
 const MotionBuilder = lazy(() => import('./components/MotionBuilder').then((m) => ({ default: m.MotionBuilder })))
 const WordCutDialog = lazy(() => import('./components/WordCutDialog').then((m) => ({ default: m.WordCutDialog })))
 const TakesDialog = lazy(() => import('./components/TakesDialog').then((m) => ({ default: m.TakesDialog })))
@@ -286,7 +288,7 @@ export function App() {
       >
       <Suspense fallback={null}>
         {animationMode && <AnimationDialog />}
-        {dialog === 'export' && (demo ? <DemoExport /> : <ExportDialog />)}
+        {dialog === 'export' && (movil ? <MovilExport /> : demo ? <DemoExport /> : <ExportDialog />)}
         {dialog === 'motion' && <MotionBuilder />}
         {dialog === 'wordcut' && <WordCutDialog />}
         {dialog === 'takes' && <TakesDialog />}
@@ -524,7 +526,7 @@ function Header({ onSettings, rail }: { onSettings: () => void; rail: boolean })
           <a className="secondary demo-download" href={DESCARGAR} target="_blank" rel="noreferrer" title="Demo web: no se guarda nada. La aplicación para Windows es gratis.">
             <span className="demo-tag">Demo</span> <span><span className="demo-largo">Descargar la </span>{phone ? 'App' : 'app'}</span>
           </a>
-        ) : (
+        ) : movil ? null : (
           <AgentButton onOpen={abrirAgente} />
         )}
         <button className="primary" onClick={commands.showExport} disabled={empty || exporting} title={`Exportar${hint('Exportar…')}`}>

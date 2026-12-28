@@ -1,0 +1,7 @@
+node_modules/
+# La interfaz construida (ver .github/workflows/android.yml).
+www/
+
+# La raiz ignora toda carpeta «app/» (la aplicación de Windows compilada); aquí son código.
+!android/app/
+!android/app/src/main/java/app/

@@ -1,4 +1,4 @@
-<!-- fuente: AVISOS-DE-TERCEROS.md 23fa93ddc3b3 -->
+<!-- fuente: AVISOS-DE-TERCEROS.md 46382899ee9a -->
 # Third-party notices
 
 *[Español](AVISOS-DE-TERCEROS.md) · English*
@@ -36,7 +36,7 @@ license.
 | Node.js (downloaded when needed, from nodejs.org) | Not shipped with the app | MIT and others ([`tools/licencias`](tools/licencias/Node-LICENSE.txt)) |
 | FFmpeg (only in the Windows and Mac installers, not in this repository) | Installers | GPL: whoever distributes that installer has to comply with it (offer its source code) |
 | whisper.cpp (`whisper-cli`, for automatic subtitles on Mac and Linux) | It is built when packaging | MIT |
-| npm and NuGet packages | Each part's `package.json`, `*.csproj` | Each package's own (MIT, Apache-2.0, BSD…) |
+| npm and NuGet packages | Each part's `package.json`, `*.csproj` | Each package's own (MIT, Apache-2.0, BSD…; mediabunny, which writes the MP4 on Android, MPL-2.0) |
 | The fonts that are downloaded when used | Not in the repository | Those of Google Fonts (OFL or Apache-2.0) |
 
 `biblioteca-mocks/` are original scenes generated with AI for this project (see its `LEEME.md`) and go under the

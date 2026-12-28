@@ -126,7 +126,8 @@ El agente usa además las funciones de la aplicación sobre un proyecto (transcr
 | Versión para Mac | Hecha, en beta: se instala y se abre en un Mac de GitHub cada vez que se arma (ver §10 y `mac/LEEME.md`) |
 | Versión para Linux | Hecha, en beta: AppImage y .deb; se instala y se usa en un Linux de GitHub cada vez que se arma (ver §10) |
 | Código abierto para que otros creen elementos | Hecho: MIT desde el 8/12/2026 (ver `CONTRIBUTING.md`) |
-| Móvil, nube propia | No |
+| Versión para Android | En pruebas: APK que se arma y se usa en un teléfono virtual de GitHub; sin publicar en Google Play (ver §10) |
+| iPhone, nube propia | No |
 | Editar varias personas a la vez el mismo proyecto | No: se edita por turnos |
 | RAW de cine (BRAW, R3D) | No: piden los programas cerrados de cada marca. El ProRes RAW se abre con el FFmpeg incluido |
 | Seguimiento de cámara 3D | No por ahora |
@@ -247,6 +248,7 @@ Lo que queda por mejorar: el arranque (la ventana espera a WebView2) y la memori
 | Aplicación completa | Autopruebas dentro de la ventana (`--selftest`) y guiones de `tests/`; `tests/autoprueba.ps1` las lanza y falla si una comprobación no sale |
 | En cada subida (GitHub Actions) | Tipos, linter, todas las pruebas, compilación y la aplicación entera abierta con la autoprueba `home` |
 | Mac y Linux (a mano, Actions) | «Versión para Mac» y «Versión para Linux» arman los paquetes y los prueban: se instala el `.dmg` o el `.deb`, se abre la ventana y se usa de principio a fin (importar, montar, subtítulos, exportar en siete formatos); en Mac, también se actualiza sola. Quedan capturas |
+| Android (Actions) | «Versión para Android» arma la APK y la usa en Android 16 y 14: crea un video, lo exporta a la galería, comprueba cuadros, sonido y parecido con el original, cierra la app y lo vuelve a abrir. Quedan capturas y un video |
 
 ## 9. Distribución y derechos
 
@@ -268,7 +270,7 @@ Lo que queda por mejorar: el arranque (la ventana espera a WebView2) y la memori
 | 5 | Repetir la prueba de recreación con DeepSeek (gasta créditos de su API) |
 | 6 | HDR real en el visor, y HDR al exportar en los tramos con filtros o efectos sobre el video |
 | 7 | Rendimiento: arranque por debajo de 2 s y menos memoria con proyectos largos (ver §7) |
-| 8 | Probar en más equipos reales los paquetes de Mac y Linux |
+| 8 | Probar en más equipos reales los paquetes de Mac y Linux, y la app de Android en teléfonos reales antes de llevarla a Google Play |
 | 9 | Modelos 3D: reproducir las animaciones que traen y leer los comprimidos (Draco) |
 | 10 | Sonidos bajo demanda: el sistema funciona pero no hay catálogo publicado; falta decidir dónde alojar los sonidos |
 | 11 | Video con código: exportarlo sin tener la aplicación instalada (hoy usa su exportación sin ventana, que no enseña nada en pantalla) |

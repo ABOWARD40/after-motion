@@ -69,8 +69,11 @@ export function Marca({ size = 22 }: { size?: number }) {
  * se usa sin movimiento reducido. Cada tono cambia con el tema: más hondo en claro para que se lea sobre blanco.
  */
 export function DegradadoHolo() {
+  // Las WebView de Android sin light-dark() usan las dos variables con que Vite lo reescribe en los estilos.
+  const segunTema = (claro: string, oscuro: string) =>
+    globalThis.CSS?.supports?.('color', 'light-dark(red, red)') === false ? `var(--lightningcss-light, ${claro}) var(--lightningcss-dark, ${oscuro})` : `light-dark(${claro}, ${oscuro})`
   const paradas = TONOS_ICONO.map(([claro, oscuro], i) => (
-    <stop key={claro} offset={i / (TONOS_ICONO.length - 1)} style={{ stopColor: `light-dark(${claro}, ${oscuro})` }} />
+    <stop key={claro} offset={i / (TONOS_ICONO.length - 1)} style={{ stopColor: segunTema(claro, oscuro) }} />
   ))
   return (
     <svg className="degradado-holo" width="0" height="0" aria-hidden focusable="false">

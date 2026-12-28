@@ -7,6 +7,7 @@ import { atrasadas } from '../model/tablero'
 import { useNube } from '../nube'
 import { useCompartido } from '../compartido'
 import { hosted, inTab, type ProjectSummary } from '../platform'
+import { movil } from '../movil'
 import { duplicateProject, openStored, useStore } from '../store'
 import { pickInterchange } from '../interchangeFiles'
 import { meterVideo } from '../videos'
@@ -69,7 +70,7 @@ function Hero({ latest, onTemplates, onHelp }: { latest: ProjectSummary | undefi
         ) : (
           <>
             <h2>Dale vida a tus ideas</h2>
-            <p>Anuncios, intros y texto animado con piezas ya hechas. Todo en tu equipo.</p>
+            <p>{movil ? 'Anuncios, intros y texto animado con piezas ya hechas. Todo en tu teléfono.' : 'Anuncios, intros y texto animado con piezas ya hechas. Todo en tu equipo.'}</p>
             {/* Quien llega por primera vez elige por dónde empezar, en vez de un solo botón. */}
             <div className="hero-choices" role="group" aria-label="Por dónde empezar">
               <button className="hero-button" onClick={onTemplates} title="Un anuncio, una intro o un reel ya hechos: cambias los textos, los colores y el logo">
@@ -139,12 +140,16 @@ export function Home({ onSettings, onHelp }: { onSettings: () => void; onHelp: (
         </h1>
         <div className="home-actions">
           {(hosted || import.meta.env.DEV) && !inTab && <BotonEspacios />}
-          <button className="pill" onClick={commands.openProject} title="Abrir un archivo .primecut (Ctrl+Mayús+O)">
-            <FolderOpen size={15} /> Abrir archivo
-          </button>
-          <button className="pill" onClick={pickInterchange} title="Traer un montaje de Premiere, DaVinci o Final Cut (.xml o .edl)">
-            <Download size={15} /> Traer montaje
-          </button>
+          {!movil && (
+            <>
+              <button className="pill" onClick={commands.openProject} title="Abrir un archivo .primecut (Ctrl+Mayús+O)">
+                <FolderOpen size={15} /> Abrir archivo
+              </button>
+              <button className="pill" onClick={pickInterchange} title="Traer un montaje de Premiere, DaVinci o Final Cut (.xml o .edl)">
+                <Download size={15} /> Traer montaje
+              </button>
+            </>
+          )}
           <button className="pill" onClick={onSettings} title="Configuración y ayuda">
             <Settings size={15} /> Configuración
           </button>

@@ -7,6 +7,7 @@ import { AUTOSAVE_CHOICES, PHOTO_CHOICES, TEXT_CHOICES } from '../model/preferen
 import { hosted, platform } from '../platform'
 import { dropDiscarded, leaveProject } from '../projectFiles'
 import { resetPrefs, setPref, usePrefs } from '../preferences'
+import { movil } from '../movil'
 import { rebind, resetKey, resetKeys, shortcuts, useKeys } from '../shortcuts'
 import { ask, notify, setExportPreset, setPreference, useStore } from '../store'
 import { SCALES, setScale, setTheme, useScale, useTheme, type Theme } from '../theme'
@@ -42,6 +43,10 @@ const SECTIONS = [
 
 export type SectionId = (typeof SECTIONS)[number][0]
 
+/** En el teléfono no hay teclas, ni carpetas donde exportar, ni agentes de fuera. */
+const SOLO_EN_EQUIPO: readonly SectionId[] = ['export', 'keys', 'ai']
+const APARTADOS = movil ? SECTIONS.filter(([id]) => !SOLO_EN_EQUIPO.includes(id)) : SECTIONS
+
 /** Una opción: su nombre y una línea que la explica, con el control a la derecha. */
 function Row({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
@@ -70,6 +75,45 @@ function Choice<T extends string | number>({ label, value, options, onChange }: 
 
 function Switch({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return <input type="checkbox" role="switch" aria-label={label} checked={checked} onChange={(e) => onChange(e.target.checked)} />
+}
+
+/** Lo que solo existe en la aplicación de escritorio: carpetas, versiones nuevas y el informe de fallos. */
+function EnElEquipo({ startup, updates, auto, looking, lookNow }: { startup: 'home' | 'last'; updates: boolean; auto: boolean; looking: boolean; lookNow: () => Promise<void> }) {
+  return (
+    <>
+      <Row title="Al abrir la aplicación" hint="Qué se ve al empezar.">
+        <Choice label="Al abrir la aplicación" value={startup} onChange={(v) => setPref('startup', v)} options={[['home', 'Inicio'], ['last', 'Último video']]} />
+      </Row>
+      <Row title="Carpeta de tus videos" hint="Documentos\Prime Cut Pro">
+        <button className="secondary" disabled={!hosted} onClick={() => platform.openFolder('projects')}>
+          <FolderOpen size={14} /> Abrir carpeta de videos
+        </button>
+      </Row>
+      <Row title="Carpeta de sonidos" hint="Una subcarpeta por categoría: lo que dejes ahí aparece en Audio.">
+        <button className="secondary" disabled={!hosted} onClick={() => platform.openFolder('sounds')}>
+          <FolderOpen size={14} /> Abrir carpeta de sonidos
+        </button>
+      </Row>
+      <Row title="Avisar de versiones nuevas" hint="Mira una vez al día al abrir. La de la Microsoft Store se actualiza sola desde la Store.">
+        <Switch label="Avisar de versiones nuevas" checked={updates} onChange={(v) => setUpdates('updateChecks', v)} />
+      </Row>
+      {updates && (
+        <Row title="Actualizar sola" hint="Baja la versión nueva mientras trabajas y la instala al cerrar.">
+          <Switch label="Actualizar sola" checked={auto} onChange={(v) => setUpdates('autoUpdate', v)} />
+        </Row>
+      )}
+      <Row title="Actualizaciones" hint={looking ? 'Buscando…' : 'Tus videos no se tocan al actualizar.'}>
+        <button className="secondary" disabled={!hosted || looking} onClick={() => void lookNow()}>
+          <Download size={14} /> Buscar ahora
+        </button>
+      </Row>
+      <Row title="Si algo falla" hint="Guarda un informe de tu equipo y de los últimos errores. No lleva tus videos.">
+        <button className="secondary" disabled={!hosted} onClick={() => void saveDiagnostic()}>
+          <Save size={14} /> Guardar informe
+        </button>
+      </Row>
+    </>
+  )
 }
 
 function General() {
@@ -110,37 +154,7 @@ function General() {
       <Row title="Idioma" hint="La ventana se vuelve a abrir. Los textos de tus videos no cambian.">
         <Choice label="Idioma" value={chosenLanguage()} onChange={(v) => void changeLanguage(v)} options={[['system', 'Sistema'], ['es', 'Español'], ['en', 'English']]} />
       </Row>
-      <Row title="Al abrir la aplicación" hint="Qué se ve al empezar.">
-        <Choice label="Al abrir la aplicación" value={startup} onChange={(v) => setPref('startup', v)} options={[['home', 'Inicio'], ['last', 'Último video']]} />
-      </Row>
-      <Row title="Carpeta de tus videos" hint="Documentos\Prime Cut Pro">
-        <button className="secondary" disabled={!hosted} onClick={() => platform.openFolder('projects')}>
-          <FolderOpen size={14} /> Abrir carpeta de videos
-        </button>
-      </Row>
-      <Row title="Carpeta de sonidos" hint="Una subcarpeta por categoría: lo que dejes ahí aparece en Audio.">
-        <button className="secondary" disabled={!hosted} onClick={() => platform.openFolder('sounds')}>
-          <FolderOpen size={14} /> Abrir carpeta de sonidos
-        </button>
-      </Row>
-      <Row title="Avisar de versiones nuevas" hint="Mira una vez al día al abrir. La de la Microsoft Store se actualiza sola desde la Store.">
-        <Switch label="Avisar de versiones nuevas" checked={updates} onChange={(v) => setUpdates('updateChecks', v)} />
-      </Row>
-      {updates && (
-        <Row title="Actualizar sola" hint="Baja la versión nueva mientras trabajas y la instala al cerrar.">
-          <Switch label="Actualizar sola" checked={auto} onChange={(v) => setUpdates('autoUpdate', v)} />
-        </Row>
-      )}
-      <Row title="Actualizaciones" hint={looking ? 'Buscando…' : 'Tus videos no se tocan al actualizar.'}>
-        <button className="secondary" disabled={!hosted || looking} onClick={() => void lookNow()}>
-          <Download size={14} /> Buscar ahora
-        </button>
-      </Row>
-      <Row title="Si algo falla" hint="Guarda un informe de tu equipo y de los últimos errores. No lleva tus videos.">
-        <button className="secondary" disabled={!hosted} onClick={() => void saveDiagnostic()}>
-          <Save size={14} /> Guardar informe
-        </button>
-      </Row>
+      {!movil && <EnElEquipo auto={auto} updates={updates} startup={startup} looking={looking} lookNow={lookNow} />}
       <Row title="Volver a como venía">
         <ResetButton label="Restablecer ajustes" onClick={() => void reset()} />
       </Row>
@@ -179,7 +193,7 @@ function Saving() {
   const every = usePrefs((s) => s.autosaveSeconds)
   return (
     <>
-      <Row title="Cómo se guarda" hint={mode === 'auto' ? 'Cada cambio se guarda solo. No hay que acordarse.' : 'Al cerrar o cambiar de video se pregunta si guardar. Ctrl+S guarda cuando quieras.'}>
+      <Row title="Cómo se guarda" hint={mode === 'auto' ? 'Cada cambio se guarda solo. No hay que acordarse.' : movil ? 'Al cerrar o cambiar de video se pregunta si guardar.' : 'Al cerrar o cambiar de video se pregunta si guardar. Ctrl+S guarda cuando quieras.'}>
         <Choice label="Cómo se guarda" value={mode} onChange={(v) => setPref('saveMode', v)} options={[['auto', 'Solo'], ['ask', 'Preguntarme']]} />
       </Row>
       {mode === 'auto' && (
@@ -192,11 +206,11 @@ function Saving() {
           />
         </Row>
       )}
-      <p className="note">
+      {!movil && <p className="note">
         {mode === 'ask'
           ? 'Si la aplicación se cierra de golpe, al reabrir el video se ofrece recuperar los cambios.'
           : 'Para tener una copia aparte, usa «Guardar una copia» (Ctrl+S).'}
-      </p>
+      </p>}
     </>
   )
 }
@@ -218,10 +232,10 @@ function Editing() {
           />
         </Row>
       )}
-      <Row title="Imán de pista" hint="Al borrar se cierra el hueco (tecla P).">
+      <Row title="Imán de pista" hint={movil ? 'Al borrar se cierra el hueco.' : 'Al borrar se cierra el hueco (tecla P).'}>
         <Switch label="Imán de pista" checked={magnet} onChange={(v) => setPreference('magnet', v)} />
       </Row>
-      <Row title="Ajuste a los cortes" hint="Lo que arrastras se pega a los cortes (tecla N).">
+      <Row title="Ajuste a los cortes" hint={movil ? 'Lo que arrastras se pega a los cortes.' : 'Lo que arrastras se pega a los cortes (tecla N).'}>
         <Switch label="Ajuste a los cortes" checked={snapping} onChange={(v) => setPreference('snapping', v)} />
       </Row>
       <Row title="Piezas con sonido" hint="Al añadir una pieza entra también su efecto.">
@@ -366,8 +380,8 @@ export function SettingsDialog({ dialog, section, onSection }: { dialog: RefObje
       </div>
       <div className="settings">
         <nav aria-label="Apartados">
-          {SECTIONS.map(([id, name, Icon]) => (
-            <button key={id} aria-current={section === id ? 'page' : undefined} onClick={() => setSection(id)}>
+          {APARTADOS.map(([id, name, Icon]) => (
+            <button key={id} aria-current={section === id ? 'page' : undefined} onClick={(e) => (e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }), setSection(id))}>
               <Icon size={15} aria-hidden />
               {name}
             </button>

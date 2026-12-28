@@ -13,7 +13,7 @@
 - Interface conventions: panels and the module bar come from the layouts (`ui/src/model/layouts.ts`), not loose CSS; each category opens on “All” with a dropdown (`Dropdown.tsx`), not with cards; each design appears **once** (color, background and finish go in settings); AI control is on by default; whatever is animated carries motion blur and screen changes, a transition.
 - **Everything in each ready-made project goes to the library** (elements, backgrounds, texts, materials, animations and reusable movements): each project as loose layers named “Group: part” enters on its own.
 - Everything new in the app also goes to the agent (`agent/`), the help and the skill, so any AI can do the same as a person. The three copies of the skill (`agent/skills`, `.claude/skills`, `.agents/skills`) must be identical (a test requires it).
-- Mac and Linux: src/PrimeCut.Mac and mac/ (mac/LEEME.md); Windows-specific code, in #if PRIMECUT_MAC or Shims/.
+- Mac and Linux: src/PrimeCut.Mac and mac/ (mac/LEEME.md); Windows-specific code, in #if PRIMECUT_MAC or Shims/. Android: movil/.
 - Open source (MIT): only models and libraries with a permissive license (Apache-2.0, MIT, BSD), nothing GPL; origin and license in `assets/modelos/NOTICE.md`.
 
 ## Checking a change

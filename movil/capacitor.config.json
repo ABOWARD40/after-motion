@@ -1,0 +1,11 @@
+{
+  "appId": "app.primecutpro",
+  "appName": "Prime Cut Pro",
+  "webDir": "www",
+  "backgroundColor": "#0f0f11",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

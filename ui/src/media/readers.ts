@@ -1,4 +1,5 @@
 import { timeAt, type Ramp } from '../model/ramp'
+import { movil } from '../movil.ts'
 import type { Demuxed, MediaSample } from './demux'
 import type { BlockCache } from './source'
 import { Stretcher } from './stretch'
@@ -22,7 +23,22 @@ export interface QueuedFrame {
 
 const EPS = 0.0005
 const QUEUE = 8
+/** Muestras de más que se dan, como mucho, para que el teléfono suelte los últimos cuadros. */
+const EMPUJONES = 120
 const micro = (seconds: number) => Math.round(seconds * 1e6)
+
+/**
+ * En Android el cuadro sigue siendo del descodificador, que puede reutilizarlo mientras espera su turno: se copia en
+ * cuanto llega. En el resto de equipos se usa tal cual.
+ */
+function propio(frame: VideoFrame): VideoFrame {
+  if (!movil) return frame
+  const lienzo = new OffscreenCanvas(frame.displayWidth, frame.displayHeight)
+  lienzo.getContext('2d', { alpha: false })!.drawImage(frame, 0, 0, lienzo.width, lienzo.height)
+  const copia = new VideoFrame(lienzo, { timestamp: frame.timestamp, duration: frame.duration ?? undefined })
+  frame.close()
+  return copia
+}
 
 function hasIdr(data: Uint8Array, lengthSize: number): boolean {
   for (let i = 0; i + lengthSize < data.length; ) {
@@ -49,6 +65,11 @@ export class VideoReader {
   private pumping = false
   private closed = false
   private ready: Promise<void>
+  /** La muestra por la que se empezó: siempre un cuadro completo. */
+  private inicio = 0
+  private empujados = 0
+  /** Hasta qué instante del original ha entregado cuadros. */
+  private llegado = -1
 
   constructor(
     private media: Demuxed,
@@ -59,7 +80,7 @@ export class VideoReader {
   ) {
     this.decoder = new VideoDecoder({
       output: (frame) => this.accept(frame),
-      error: (e) => (this.error = e),
+      error: (e) => this.fallo(e),
     })
     // HEVC solo se puede con la gráfica.
     const conProcesador = sinGrafica && !/^h(ev|vc)1/.test(media.videoConfig!.codec)
@@ -90,14 +111,20 @@ export class VideoReader {
       }
     for (let i = this.last; i > 0; i--)
       if (samples[i].time <= this.span.from + EPS && (await this.isStartPoint(samples[i]))) {
-        this.next = i
+        this.next = this.inicio = i
         return
       }
     this.next = 0
   }
 
+  private fallo(e: Error): void {
+    if (!this.error) console.warn(`Video: ${e.name}: ${e.message} (muestra ${this.next} de ${this.last}, entregó hasta ${this.llegado.toFixed(3)} s)`)
+    this.error = e
+  }
+
   private accept(frame: VideoFrame): void {
     const time = frame.timestamp / 1e6
+    this.llegado = Math.max(this.llegado, time)
     const duration = (frame.duration ?? 33_333) / 1e6
     if (this.closed || time + duration <= this.span.from + EPS || time >= this.span.to - EPS) {
       frame.close()
@@ -107,7 +134,34 @@ export class VideoReader {
     const at = ramp
       ? Math.max(this.span.at, ramp.start + timeAt(ramp, time))
       : this.span.at + Math.max(0, time - this.span.from) / (this.span.speed ?? 1)
-    this.frames.push({ frame, at })
+    this.frames.push({ frame: propio(frame), at })
+  }
+
+  /** Da una muestra al descodificador; con `en`, como si fuera de otro instante. */
+  private async dar(sample: MediaSample, en = sample.time): Promise<void> {
+    const data = await this.cache.bytes(sample.offset, sample.size)
+    if (this.closed) return
+    const key = sample.key && (!this.h264 || hasIdr(data, ((this.media.videoConfig!.description as Uint8Array)[4] & 3) + 1))
+    this.decoder.decode(new EncodedVideoChunk({ type: key ? 'key' : 'delta', timestamp: micro(en), duration: micro(sample.duration), data }))
+  }
+
+  /**
+   * El final en Android: los cuadros que el descodificador suelta al vaciarlo (flush) llegan ya sin imagen, negros o
+   * repetidos. Se le sigue dando video desde el principio del tramo, con instantes que nadie va a pedir, hasta que
+   * salen los últimos por el camino normal. Devuelve si ya salieron.
+   */
+  private async empujar(): Promise<boolean> {
+    const usadas = this.media.video.slice(this.inicio, this.last + 1)
+    const ultimo = usadas.reduce((max, s) => (s.time < this.span.to - EPS ? Math.max(max, s.time) : max), -1)
+    const despues = this.media.duration + 1
+    while (!this.closed && !this.error && this.llegado < ultimo - EPS && this.empujados < EMPUJONES) {
+      if (this.frames.length >= QUEUE || this.decoder.decodeQueueSize >= QUEUE) return false
+      const sample = usadas[this.empujados % usadas.length]
+      const vuelta = Math.floor(this.empujados / usadas.length) + 1
+      this.empujados++
+      await this.dar(sample, despues * vuelta + sample.time)
+    }
+    return this.llegado >= ultimo - EPS
   }
 
   async pump(): Promise<void> {
@@ -116,26 +170,19 @@ export class VideoReader {
     try {
       await this.ready
       while (!this.closed && this.next <= this.last && this.frames.length < QUEUE && this.decoder.decodeQueueSize < QUEUE) {
-        const sample = this.media.video[this.next]
-        const data = await this.cache.bytes(sample.offset, sample.size)
-        if (this.closed) return
-        const key = sample.key && (!this.h264 || hasIdr(data, ((this.media.videoConfig!.description as Uint8Array)[4] & 3) + 1))
-        this.decoder.decode(
-          new EncodedVideoChunk({
-            type: key ? 'key' : 'delta',
-            timestamp: micro(sample.time),
-            duration: micro(sample.duration),
-            data,
-          }),
-        )
+        await this.dar(this.media.video[this.next])
         this.next++
       }
       if (!this.closed && this.next > this.last) {
+        if (movil && this.empujados < EMPUJONES) {
+          this.done = await this.empujar()
+          return
+        }
         await this.decoder.flush()
         this.done = true
       }
     } catch (e) {
-      if (!this.closed) this.error = e as Error
+      if (!this.closed) this.fallo(e as Error)
     } finally {
       this.pumping = false
     }
@@ -159,6 +206,7 @@ const CHUNK = 0.2
 /** Decodifica el audio de un tramo y lo programa con precisión de muestra en Web Audio. */
 export class AudioReader {
   done = false
+  error: Error | null = null
 
   private decoder: AudioDecoder
   private sources = new Set<AudioBufferSourceNode>()
@@ -174,7 +222,7 @@ export class AudioReader {
     private media: Demuxed,
     private cache: BlockCache,
     readonly span: Span,
-    private context: AudioContext,
+    private context: BaseAudioContext,
     private output: AudioNode,
     /** Convierte un instante del timeline al reloj de Web Audio. */
     private clockAt: (timeline: number) => number,
@@ -182,7 +230,10 @@ export class AudioReader {
   ) {
     this.decoder = new AudioDecoder({
       output: (data) => this.collect(data),
-      error: (e) => console.error('audio', e),
+      error: (e) => {
+        this.error = e
+        console.error('audio', e)
+      },
     })
     this.decoder.configure(media.audioConfig!)
     const samples = media.audio
@@ -292,7 +343,10 @@ export class AudioReader {
         this.done = true
       }
     } catch (e) {
-      if (!this.closed) console.error('audio', e)
+      if (!this.closed) {
+        this.error ??= e as Error
+        console.error('audio', e)
+      }
     } finally {
       this.pumping = false
     }

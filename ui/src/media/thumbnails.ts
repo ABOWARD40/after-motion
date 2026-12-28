@@ -1,3 +1,4 @@
+import { movil } from '../movil.ts'
 import type { Asset } from './player'
 
 const HEIGHT = 96
@@ -100,6 +101,7 @@ async function decodeOne({ media, cache }: Asset, index: number): Promise<ImageB
   let failure: DOMException | null = null
   const decoder = new VideoDecoder({
     output: (frame) => {
+      if (bitmap) return frame.close()
       const upright = media.rotation % 180 === 0
       const width = Math.round((HEIGHT * media.width) / media.height)
       const canvas = new OffscreenCanvas(width, HEIGHT)
@@ -109,15 +111,24 @@ async function decodeOne({ media, cache }: Asset, index: number): Promise<ImageB
       const w = upright ? width : HEIGHT
       const h = upright ? HEIGHT : width
       g.drawImage(frame, -w / 2, -h / 2, w, h)
-      frame.close()
+      // En Android el dibujo se deja para luego, cuando el cuadro ya no existe, y la miniatura salía vacía: leer un punto
+      // obliga a dibujarlo ahora.
+      if (movil) g.getImageData(0, 0, 1, 1)
       bitmap = createImageBitmap(canvas)
+      frame.close()
     },
     error: (e) => (failure = e),
   })
   try {
     decoder.configure(media.videoConfig!)
     decoder.decode(new EncodedVideoChunk({ type: 'key', timestamp: 0, data }))
-    await decoder.flush()
+    // En Android, lo que sale al vaciar el descodificador llega sin imagen (ver VideoReader): se repite el cuadro hasta que salga.
+    // Con tiempo de sobra: un teléfono lento tarda segundos en soltar el primero.
+    for (let n = 1, fin = performance.now() + 10_000; movil && !bitmap && !failure && performance.now() < fin; ) {
+      if (n < 60 && decoder.decodeQueueSize < 8) decoder.decode(new EncodedVideoChunk({ type: 'key', timestamp: n++ * 33_333, data }))
+      await new Promise((resolve) => setTimeout(resolve, 15))
+    }
+    if (!bitmap) await decoder.flush()
     if (failure) throw failure
     return await bitmap
   } finally {
