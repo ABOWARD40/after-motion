@@ -1,4 +1,5 @@
 import { timeAt, type Ramp } from '../model/ramp'
+import { movil } from '../movil.ts'
 import type { Demuxed, MediaSample } from './demux'
 import type { BlockCache } from './source'
 import { Stretcher } from './stretch'
@@ -22,6 +23,8 @@ export interface QueuedFrame {
 
 const EPS = 0.0005
 const QUEUE = 8
+/** Muestras de más que se dan, como mucho, para que el teléfono suelte los últimos cuadros. */
+const EMPUJONES = 120
 const micro = (seconds: number) => Math.round(seconds * 1e6)
 
 function hasIdr(data: Uint8Array, lengthSize: number): boolean {
@@ -49,8 +52,11 @@ export class VideoReader {
   private pumping = false
   private closed = false
   private ready: Promise<void>
-  /** Los últimos cuadros que entregó, para contar qué pasó si algo falla. */
-  private llegados: string[] = []
+  /** La muestra por la que se empezó: siempre un cuadro completo. */
+  private inicio = 0
+  private empujados = 0
+  /** Hasta qué instante del original ha entregado cuadros. */
+  private llegado = -1
 
   constructor(
     private media: Demuxed,
@@ -92,20 +98,20 @@ export class VideoReader {
       }
     for (let i = this.last; i > 0; i--)
       if (samples[i].time <= this.span.from + EPS && (await this.isStartPoint(samples[i]))) {
-        this.next = i
+        this.next = this.inicio = i
         return
       }
     this.next = 0
   }
 
   private fallo(e: Error): void {
-    if (!this.error) console.warn(`Video: ${e.name}: ${e.message} (muestra ${this.next} de ${this.last}, en cola ${this.frames.length}; entregó ${this.llegados.join(' ')})`)
+    if (!this.error) console.warn(`Video: ${e.name}: ${e.message} (muestra ${this.next} de ${this.last}, entregó hasta ${this.llegado.toFixed(3)} s)`)
     this.error = e
   }
 
   private accept(frame: VideoFrame): void {
     const time = frame.timestamp / 1e6
-    this.llegados = [...this.llegados.slice(-15), time.toFixed(3)]
+    this.llegado = Math.max(this.llegado, time)
     const duration = (frame.duration ?? 33_333) / 1e6
     if (this.closed || time + duration <= this.span.from + EPS || time >= this.span.to - EPS) {
       frame.close()
@@ -118,29 +124,48 @@ export class VideoReader {
     this.frames.push({ frame, at })
   }
 
+  /** Da una muestra al descodificador; con `en`, como si fuera de otro instante. */
+  private async dar(sample: MediaSample, en = sample.time): Promise<void> {
+    const data = await this.cache.bytes(sample.offset, sample.size)
+    if (this.closed) return
+    const key = sample.key && (!this.h264 || hasIdr(data, ((this.media.videoConfig!.description as Uint8Array)[4] & 3) + 1))
+    this.decoder.decode(new EncodedVideoChunk({ type: key ? 'key' : 'delta', timestamp: micro(en), duration: micro(sample.duration), data }))
+  }
+
+  /**
+   * El final en Android: los cuadros que el descodificador suelta al vaciarlo (flush) llegan ya sin imagen, negros o
+   * repetidos. Se le sigue dando video desde el principio del tramo, con instantes que nadie va a pedir, hasta que
+   * salen los últimos por el camino normal. Devuelve si ya salieron.
+   */
+  private async empujar(): Promise<boolean> {
+    const usadas = this.media.video.slice(this.inicio, this.last + 1)
+    const ultimo = usadas.reduce((max, s) => (s.time < this.span.to - EPS ? Math.max(max, s.time) : max), -1)
+    const despues = this.media.duration + 1
+    while (!this.closed && !this.error && this.llegado < ultimo - EPS && this.empujados < EMPUJONES) {
+      if (this.frames.length >= QUEUE || this.decoder.decodeQueueSize >= QUEUE) return false
+      const sample = usadas[this.empujados % usadas.length]
+      const vuelta = Math.floor(this.empujados / usadas.length) + 1
+      this.empujados++
+      await this.dar(sample, despues * vuelta + sample.time)
+    }
+    return this.llegado >= ultimo - EPS
+  }
+
   async pump(): Promise<void> {
     if (this.pumping || this.closed || this.done) return
     this.pumping = true
     try {
       await this.ready
       while (!this.closed && this.next <= this.last && this.frames.length < QUEUE && this.decoder.decodeQueueSize < QUEUE) {
-        const sample = this.media.video[this.next]
-        const data = await this.cache.bytes(sample.offset, sample.size)
-        if (this.closed) return
-        const key = sample.key && (!this.h264 || hasIdr(data, ((this.media.videoConfig!.description as Uint8Array)[4] & 3) + 1))
-        this.decoder.decode(
-          new EncodedVideoChunk({
-            type: key ? 'key' : 'delta',
-            timestamp: micro(sample.time),
-            duration: micro(sample.duration),
-            data,
-          }),
-        )
+        await this.dar(this.media.video[this.next])
         this.next++
       }
       if (!this.closed && this.next > this.last) {
+        if (movil && this.empujados < EMPUJONES) {
+          this.done = await this.empujar()
+          return
+        }
         await this.decoder.flush()
-        console.info(`Video: descodificado hasta ${this.llegados.join(' ')}; en cola ${this.frames.length}`)
         this.done = true
       }
     } catch (e) {

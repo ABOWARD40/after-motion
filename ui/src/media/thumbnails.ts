@@ -1,3 +1,4 @@
+import { movil } from '../movil.ts'
 import type { Asset } from './player'
 
 const HEIGHT = 96
@@ -100,6 +101,7 @@ async function decodeOne({ media, cache }: Asset, index: number): Promise<ImageB
   let failure: DOMException | null = null
   const decoder = new VideoDecoder({
     output: (frame) => {
+      if (bitmap) return frame.close()
       const upright = media.rotation % 180 === 0
       const width = Math.round((HEIGHT * media.width) / media.height)
       const canvas = new OffscreenCanvas(width, HEIGHT)
@@ -117,7 +119,12 @@ async function decodeOne({ media, cache }: Asset, index: number): Promise<ImageB
   try {
     decoder.configure(media.videoConfig!)
     decoder.decode(new EncodedVideoChunk({ type: 'key', timestamp: 0, data }))
-    await decoder.flush()
+    // En Android, lo que sale al vaciar el descodificador llega sin imagen (ver VideoReader): se repite el cuadro hasta que salga.
+    for (let n = 1; movil && !bitmap && !failure && n < 60; n++) {
+      if (decoder.decodeQueueSize < 8) decoder.decode(new EncodedVideoChunk({ type: 'key', timestamp: n * 33_333, data }))
+      await new Promise((resolve) => setTimeout(resolve, 15))
+    }
+    if (!bitmap) await decoder.flush()
     if (failure) throw failure
     return await bitmap
   } finally {
