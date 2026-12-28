@@ -121,8 +121,9 @@ async function decodeOne({ media, cache }: Asset, index: number): Promise<ImageB
     decoder.configure(media.videoConfig!)
     decoder.decode(new EncodedVideoChunk({ type: 'key', timestamp: 0, data }))
     // En Android, lo que sale al vaciar el descodificador llega sin imagen (ver VideoReader): se repite el cuadro hasta que salga.
-    for (let n = 1; movil && !bitmap && !failure && n < 60; n++) {
-      if (decoder.decodeQueueSize < 8) decoder.decode(new EncodedVideoChunk({ type: 'key', timestamp: n * 33_333, data }))
+    // Con tiempo de sobra: un teléfono lento tarda segundos en soltar el primero.
+    for (let n = 1, fin = performance.now() + 10_000; movil && !bitmap && !failure && performance.now() < fin; ) {
+      if (n < 60 && decoder.decodeQueueSize < 8) decoder.decode(new EncodedVideoChunk({ type: 'key', timestamp: n++ * 33_333, data }))
       await new Promise((resolve) => setTimeout(resolve, 15))
     }
     if (!bitmap) await decoder.flush()

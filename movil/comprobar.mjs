@@ -110,7 +110,19 @@ try {
   await esperar(`document.querySelector('.bar .primary:not(:disabled)')`, 'el video se abre')
   await dormir(3000)
   comprobar(!(await pagina(`/Falta \\d* ?archivo|Faltan/.test(document.body.innerText)`)), 'no le falta ningún archivo')
-  foto('5-vuelta-a-abrir')
+  // El visor y la miniatura del clip, en la pantalla de verdad: el material de prueba lleva mucho rojo, y vacíos son negro y azul.
+  const rojo = (...zona) => execFileSync('ffmpeg', ['-v', 'error', '-i', join(carpeta, '5-vuelta-a-abrir.png'), '-vf', `crop=${zona.join(':')},scale=1:1:flags=area`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'])[0]
+  let visor = 0
+  let miniatura = 0
+  for (let n = 0; n < 15 && (visor < 90 || miniatura < 90); n++) {
+    if (n) await dormir(2000)
+    foto('5-vuelta-a-abrir')
+    visor = rojo(900, 400, 90, 520)
+    miniatura = rojo(80, 100, 408, 1500)
+  }
+  console.log(`rojo del visor: ${visor}; de la miniatura: ${miniatura}`)
+  comprobar(visor >= 90, 'el visor enseña el video')
+  comprobar(miniatura >= 90, 'el clip lleva su miniatura')
   const cajas = await pagina(`(() => {
     const nombre = (e) => e.tagName.toLowerCase() + '.' + e.className
     const caja = (s) => { const e = document.querySelector(s); if (!e) return s + ': no está'; const r = e.getBoundingClientRect(); return s + ': ' + [r.left, r.top, r.right, r.bottom].map(Math.round).join(' ') + ' overflow ' + getComputedStyle(e).overflow }
@@ -143,7 +155,7 @@ try {
   await pagina(`${PLANTILLA}.click()`)
   await dormir(6000)
   foto('8-plantilla')
-  const plantilla = await exportar('9-plantilla', 600)
+  const plantilla = await exportar('9-plantilla', 1200)
   console.log(`plantilla: ${ffprobe('-show_entries', 'stream=codec_name,width,height,nb_frames,duration', '-of', 'csv=p=0', plantilla).replaceAll('\n', ' | ')}`)
   const trabada = adb('logcat', '-d', '-s', 'ActivityManager:E').match(/ANR in app\.primecutpro/g)?.length ?? 0
   if (trabada) console.log(`OJO: la app dejó de responder ${trabada} veces más de 5 s`)
