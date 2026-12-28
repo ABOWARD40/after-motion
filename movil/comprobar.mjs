@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { abrir, adb, APP, buscarPlantilla, captura, consola, dormir, enGaleria, esperar, GALERIA, instalar, pagina, PLANTILLA } from './telefono.mjs'
+import { abrir, adb, APP, atras, buscarPlantilla, captura, consola, dormir, enGaleria, esperar, GALERIA, instalar, pagina, PLANTILLA } from './telefono.mjs'
 
 const [apk, video, carpeta] = process.argv.slice(2)
 mkdirSync(carpeta, { recursive: true })
@@ -93,11 +93,11 @@ try {
   comprobar(cuadros.length === 90 && !malos.length, 'cada cuadro es el que toca')
 
   // «Atrás» cierra la hoja y después vuelve al inicio.
-  adb('shell', 'input', 'keyevent', '4')
+  await atras()
   await esperar(`!document.querySelector('dialog[open]')`, 'atrás cierra la hoja')
   await dormir(800)
   foto('4-editor')
-  adb('shell', 'input', 'keyevent', '4')
+  await atras()
   await esperar(`document.querySelector('.home .project-open')`, 'atrás vuelve al inicio con el video guardado')
 
   // Se cierra la app del todo y el video sigue ahí, con su archivo.
@@ -137,14 +137,14 @@ try {
   await dormir(4000)
   foto('6-elegir-archivos')
   comprobar(/documentsui|photopicker|providers.media|resolver/i.test(adb('shell', 'dumpsys', 'activity', 'activities').match(/ResumedActivity.*/g)?.join() ?? ''), 'se abre el selector de Android')
-  adb('shell', 'input', 'keyevent', '4')
+  await atras()
   // El emulador puede tardar en devolver la pantalla a la app: hasta entonces, otro «atrás» se perdería.
   for (let n = 0; n < 30 && !/ResumedActivity.*app\.primecutpro/.test(adb('shell', 'dumpsys', 'activity', 'activities')); n++) await dormir(1000)
   await dormir(1500)
 
   // Una plantilla de motion graphics, de principio a fin.
   for (let n = 0; n < 4 && (await pagina(`document.querySelector('.editor').hidden === false`)); n++) {
-    adb('shell', 'input', 'keyevent', '4')
+    await atras()
     await dormir(2500)
   }
   await esperar(`document.querySelector('.home .ready-grid button')`, 'el inicio enseña las plantillas')

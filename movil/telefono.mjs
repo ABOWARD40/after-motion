@@ -72,6 +72,21 @@ export async function esperar(expresion, que, segundos = 60) {
   throw new Error(`NO llegó: ${que}`)
 }
 
+/**
+ * El botón «atrás». Antes se quita, si lo hay, el aviso de que otra app del emulador no responde (suele ser su pantalla
+ * de inicio), que tapa la nuestra y se lleva la pulsación. Si la que no responde es la nuestra, se deja: es un fallo.
+ */
+export async function atras() {
+  for (let n = 0; n < 5; n++) {
+    const otra = adb('shell', 'dumpsys', 'window').match(/mCurrentFocus=.*Application Not Responding: ([\w.]+)/)?.[1]
+    if (!otra || otra.startsWith('app.primecutpro')) break
+    console.log(`aviso del emulador: ${otra} no responde; se cierra`)
+    adb('shell', 'am', 'force-stop', otra)
+    await dormir(2000)
+  }
+  adb('shell', 'input', 'keyevent', '4')
+}
+
 /** Instala la app. Los servicios de Google del emulador se actualizan solos al arrancar y Android cierra con ellos la app abierta: fuera. */
 export function instalar(apk) {
   adb('shell', 'pm', 'disable-user', '--user', '0', 'com.google.android.gms')
