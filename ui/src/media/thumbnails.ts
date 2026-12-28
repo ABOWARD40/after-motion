@@ -111,7 +111,9 @@ async function decodeOne({ media, cache }: Asset, index: number): Promise<ImageB
       const w = upright ? width : HEIGHT
       const h = upright ? HEIGHT : width
       g.drawImage(frame, -w / 2, -h / 2, w, h)
-      // En este orden: si el cuadro se cierra antes de copiar el lienzo, en Android la miniatura sale vacía.
+      // En Android el dibujo se deja para luego, cuando el cuadro ya no existe, y la miniatura salía vacía: leer un punto
+      // obliga a dibujarlo ahora.
+      if (movil) g.getImageData(0, 0, 1, 1)
       bitmap = createImageBitmap(canvas)
       frame.close()
     },
