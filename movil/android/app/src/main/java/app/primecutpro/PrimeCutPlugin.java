@@ -3,10 +3,12 @@ package app.primecutpro;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.view.View;
 import android.view.WindowManager;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -130,6 +132,17 @@ public class PrimeCutPlugin extends Plugin {
         getActivity().runOnUiThread(() -> {
             if (si) getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            call.resolve();
+        });
+    }
+
+    /** El color que se ve detrás de las barras del teléfono. */
+    @PluginMethod
+    public void fondo(PluginCall call) {
+        int color = Color.parseColor(call.getString("color", "#0f0f11"));
+        getActivity().runOnUiThread(() -> {
+            getActivity().getWindow().getDecorView().setBackgroundColor(color);
+            if (getBridge().getWebView().getParent() instanceof View padre) padre.setBackgroundColor(color);
             call.resolve();
         });
     }

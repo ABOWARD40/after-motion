@@ -4,6 +4,7 @@
  * reflejos, luz de borde y refracción.
  */
 import { filled, type Material } from '../model/material'
+import { movil } from '../movil.ts'
 import { gradientDesign, orbIndex } from '../model/gradients'
 import { falloDeDibujo, SinGrafica } from './grafica.ts'
 import { fieldOf } from './shapefield'
@@ -468,6 +469,21 @@ function boxOf(mask: OffscreenCanvas): [number, number, number, number] | null {
   return [left * sx, top * sy, (right - left + 1) * sx, (bottom - top + 1) * sy]
 }
 
+/** Los que la gráfica de este teléfono no sabe montar: se intenta una vez, no en cada cuadro. */
+const imposibles = new Set<string>()
+
+/** En su lugar, un degradado sencillo con los colores del material. */
+function sencillo(target: OffscreenCanvasRenderingContext2D, mask: OffscreenCanvas, m: Material): void {
+  target.drawImage(mask, 0, 0)
+  const colores = target.createLinearGradient(0, 0, mask.width, mask.height)
+  colores.addColorStop(0, m.tint ?? '#ffffff')
+  colores.addColorStop(1, m.tint2 ?? m.tint ?? '#ffffff')
+  target.globalCompositeOperation = 'source-in'
+  target.fillStyle = colores
+  target.fillRect(0, 0, mask.width, mask.height)
+  target.globalCompositeOperation = 'source-over'
+}
+
 function run(name: string, body: string, mask: OffscreenCanvas, material: Material, time: number, back?: OffscreenCanvas | HTMLCanvasElement): OffscreenCanvas {
   const m = filled(material)
   const out = new OffscreenCanvas(mask.width, mask.height)
@@ -475,6 +491,25 @@ function run(name: string, body: string, mask: OffscreenCanvas, material: Materi
   const target = out.getContext('2d')!
   const box = boxOf(mask)
   if (!box) return out
+  if (movil) {
+    try {
+      if (!imposibles.has(name)) program(name, body)
+    } catch (fallo) {
+      if (fallo instanceof SinGrafica) throw fallo
+      console.warn('Material sencillo', fallo)
+      imposibles.add(name)
+    }
+    if (imposibles.has(name)) {
+      // Un cristal sin refracción enseña lo que tiene detrás.
+      if (back) {
+        target.drawImage(mask, 0, 0)
+        target.globalCompositeOperation = 'source-in'
+        target.drawImage(back, 0, 0)
+        target.globalCompositeOperation = 'source-over'
+      } else sencillo(target, mask, m)
+      return out
+    }
+  }
   const e = start()
   const { gl, canvas, textures } = e
   if (canvas.width !== mask.width || canvas.height !== mask.height) {

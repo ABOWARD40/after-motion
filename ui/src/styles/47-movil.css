@@ -3,6 +3,13 @@ html.phone.movil .app {
   padding-top: env(safe-area-inset-top, 0px);
 }
 
+/* Una cosa debajo de otra, no la rejilla de etiqueta y campo de los formularios. */
+.fields.movil-export {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
 .movil-tamanos {
   display: grid;
   grid-template-columns: 1fr 1fr;

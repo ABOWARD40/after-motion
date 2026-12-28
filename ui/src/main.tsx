@@ -50,7 +50,7 @@ else {
     else if (!hosted && !movil) m.startBrowserAi()
   })
   startAgente()
-  if (movil) void import('./movilAtras').then((m) => m.escucharAtras())
+  if (movil) void import('./movilAtras').then((m) => m.empezarEnTelefono())
   if (hosted && !inTab) void import('./compartido').then((m) => m.empezarNube())
   // Antes de abrir nada: las ventanas que trabajan solas no lo piden y ven los videos a su tamaño.
   platform.proxyMode(usePrefs.getState().proxies)

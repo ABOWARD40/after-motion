@@ -184,9 +184,17 @@ try {
   await dormir(3000)
   comprobar(!(await pagina(`/Falta \\d* ?archivo|Faltan/.test(document.body.innerText)`)), 'no le falta ningún archivo')
   foto('5-vuelta-a-abrir')
+  const cajas = await pagina(`(() => {
+    const nombre = (e) => e.tagName.toLowerCase() + '.' + e.className
+    const caja = (s) => { const e = document.querySelector(s); if (!e) return s + ': no está'; const r = e.getBoundingClientRect(); return s + ': ' + [r.left, r.top, r.right, r.bottom].map(Math.round).join(' ') + ' overflow ' + getComputedStyle(e).overflow }
+    const barra = document.querySelector('.toolbar').getBoundingClientRect()
+    return ['.bar', '.work', '.work > main', '.viewer', '.stage', '.stage canvas', '.meter', '.transport', '.work > footer', '.toolbar'].map(caja)
+      .concat(document.elementsFromPoint(200, barra.top + 4).map(nombre), innerWidth + '×' + innerHeight).join('\\n')
+  })()`)
+  writeFileSync(join(carpeta, 'cajas.txt'), cajas)
 
   // El selector de archivos de Android.
-  await pagina(`document.querySelector('.bar [aria-label="Importar"]').click()`)
+  await pagina(`document.querySelector('.bar [aria-label="Importar"], .bar [aria-label="Import"]').click()`)
   await dormir(4000)
   foto('6-elegir-archivos')
   comprobar(/documentsui|photopicker|providers.media|resolver/i.test(adb('shell', 'dumpsys', 'activity', 'activities').match(/ResumedActivity.*/g)?.join() ?? ''), 'se abre el selector de Android')

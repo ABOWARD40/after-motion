@@ -23,6 +23,15 @@ const texto = (respuesta: unknown, campo: string): string => {
   return valor
 }
 
+/** Las barras del teléfono, del color de la app: con tema oscuro, oscuras y con las letras claras. */
+export const pintarBarras = (oscuro: boolean): void => {
+  if (!enTelefono()) return
+  pedir('fondo', { color: oscuro ? '#0f0f11' : '#f5f5f7' }).catch((e: unknown) => console.warn('fondo', e))
+  puente()!
+    .nativePromise('SystemBars', 'setStyle', { style: oscuro ? 'DARK' : 'LIGHT' })
+    .catch((e: unknown) => console.warn('barras del teléfono', e))
+}
+
 /** La pantalla no se apaga mientras se exporta. */
 export const despierto = (si: boolean): void => {
   if (enTelefono()) pedir('despierto', { si }).catch((e: unknown) => console.warn('pantalla encendida', e))

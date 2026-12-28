@@ -70,10 +70,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nombre: 36-sin-vulkan, api: 36, gpu: '-gpu swiftshader_indirect -feature -Vulkan' }
-          - { nombre: 36-swangle, api: 36, gpu: '-gpu swangle_indirect' }
-          - { nombre: 35-swiftshader, api: 35, gpu: '-gpu swiftshader_indirect' }
-          - { nombre: 34-swiftshader, api: 34, gpu: '-gpu swiftshader_indirect' }
+          # Con la otra gráfica por software (swiftshader) el propio emulador se cierra al abrir una WebView.
+          - { nombre: android-16, api: 36 }
+          - { nombre: android-14, api: 34 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -100,7 +99,7 @@ jobs:
           ram-size: 6144M
           heap-size: 512M
           disk-size: 8G
-          emulator-options: -no-window ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
           script: node movil/comprobar.mjs salida/PrimeCutPro-prueba.apk prueba.mp4 capturas
       - uses: actions/upload-artifact@v4
         if: always()
