@@ -159,6 +159,7 @@ const CHUNK = 0.2
 /** Decodifica el audio de un tramo y lo programa con precisión de muestra en Web Audio. */
 export class AudioReader {
   done = false
+  error: Error | null = null
 
   private decoder: AudioDecoder
   private sources = new Set<AudioBufferSourceNode>()
@@ -174,7 +175,7 @@ export class AudioReader {
     private media: Demuxed,
     private cache: BlockCache,
     readonly span: Span,
-    private context: AudioContext,
+    private context: BaseAudioContext,
     private output: AudioNode,
     /** Convierte un instante del timeline al reloj de Web Audio. */
     private clockAt: (timeline: number) => number,
@@ -182,7 +183,10 @@ export class AudioReader {
   ) {
     this.decoder = new AudioDecoder({
       output: (data) => this.collect(data),
-      error: (e) => console.error('audio', e),
+      error: (e) => {
+        this.error = e
+        console.error('audio', e)
+      },
     })
     this.decoder.configure(media.audioConfig!)
     const samples = media.audio
@@ -292,7 +296,10 @@ export class AudioReader {
         this.done = true
       }
     } catch (e) {
-      if (!this.closed) console.error('audio', e)
+      if (!this.closed) {
+        this.error ??= e as Error
+        console.error('audio', e)
+      }
     } finally {
       this.pumping = false
     }

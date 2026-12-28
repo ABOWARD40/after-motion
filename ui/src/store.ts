@@ -34,6 +34,7 @@ import { forgetThumbnails } from './media/titleThumbnails'
 import { tieSounds } from './model/elementsounds'
 import { watchTimeline } from './timelineView'
 import { hosted, platform, type MediaDto, type ProjectSummary } from './platform'
+import { movil } from './movil'
 import { watchQueue } from './exporting'
 import { saveNow, scheduleAutosave } from './projectFiles'
 import { vigilante } from './vigilante'
@@ -238,7 +239,7 @@ export const useStore = create<State>()(() => ({
   dialog: null,
   photoItem: null,
   // Sacar cuadros u obedecer a un agente no enseña la portada: así no se cargan sus catálogos.
-  screen: /[?&](selftest|cuadros|tarea)/.test(location.search) || !hosted ? 'editor' : 'home',
+  screen: /[?&](selftest|cuadros|tarea)/.test(location.search) || (!hosted && !movil) ? 'editor' : 'home',
   section: 'media',
   textTab: 'all',
   scope: false,

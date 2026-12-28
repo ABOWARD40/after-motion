@@ -7,6 +7,7 @@ import { atrasadas } from '../model/tablero'
 import { useNube } from '../nube'
 import { useCompartido } from '../compartido'
 import { hosted, inTab, type ProjectSummary } from '../platform'
+import { movil } from '../movil'
 import { duplicateProject, openStored, useStore } from '../store'
 import { pickInterchange } from '../interchangeFiles'
 import { meterVideo } from '../videos'
@@ -139,12 +140,16 @@ export function Home({ onSettings, onHelp }: { onSettings: () => void; onHelp: (
         </h1>
         <div className="home-actions">
           {(hosted || import.meta.env.DEV) && !inTab && <BotonEspacios />}
-          <button className="pill" onClick={commands.openProject} title="Abrir un archivo .primecut (Ctrl+Mayús+O)">
-            <FolderOpen size={15} /> Abrir archivo
-          </button>
-          <button className="pill" onClick={pickInterchange} title="Traer un montaje de Premiere, DaVinci o Final Cut (.xml o .edl)">
-            <Download size={15} /> Traer montaje
-          </button>
+          {!movil && (
+            <>
+              <button className="pill" onClick={commands.openProject} title="Abrir un archivo .primecut (Ctrl+Mayús+O)">
+                <FolderOpen size={15} /> Abrir archivo
+              </button>
+              <button className="pill" onClick={pickInterchange} title="Traer un montaje de Premiere, DaVinci o Final Cut (.xml o .edl)">
+                <Download size={15} /> Traer montaje
+              </button>
+            </>
+          )}
           <button className="pill" onClick={onSettings} title="Configuración y ayuda">
             <Settings size={15} /> Configuración
           </button>

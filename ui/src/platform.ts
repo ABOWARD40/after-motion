@@ -9,6 +9,8 @@ import type { ExportSettings } from './model/export'
 import type { ProjectFile } from './model/project'
 import type { Chapter } from './model/chapters'
 import type { Chunk } from './model/srt'
+import { movil } from './movil'
+import { archivoLocal, datosMovil, guardarMedio } from './movilDatos'
 import { inTab, ownWindow, served, servedView } from './servedChannel'
 
 /** Un sonido guardado en la biblioteca propia. */
@@ -400,6 +402,7 @@ function madeHere(name: string, extension: '.wav' | '.png', data: string): Promi
   if (extension !== '.png') return Promise.reject(new Error('Los sonidos hechos aquí solo funcionan en la aplicación.'))
   const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
   const file = new File([bytes], `${name} - prueba.png`, { type: 'image/png' })
+  if (movil) return guardarMedio(file)
   return Promise.resolve({
     id: `local${++localCounter}`, name: file.name, path: '', size: file.size, duration: 0, width: 0, height: 0, codec: '', fps: 0, hasAudio: false,
     videoStart: 0, audioOnly: false, image: true, previewUrl: 'local', previewSize: file.size, preparing: null, peaksUrl: null, exportProblem: null, signature: null, error: null, file,
@@ -407,30 +410,21 @@ function madeHere(name: string, extension: '.wav' | '.png', data: string): Promi
 }
 
 function importLocal(files: Iterable<File>): void {
+  if (movil) return void importarEnTelefono([...files])
+  for (const file of files) events.imported(archivoLocal(file, `local${++localCounter}`, ''))
+}
+
+/** En el teléfono se copian todos antes de avisar: así varias fotos elegidas a la vez llegan juntas. */
+async function importarEnTelefono(files: File[]): Promise<void> {
+  if (files.reduce((suma, f) => suma + f.size, 0) > 30_000_000) events.notice('Copiando tus archivos…')
+  const listos: MediaDto[] = []
   for (const file of files)
-    events.imported({
-      id: `local${++localCounter}`,
-      name: file.name,
-      path: '',
-      size: file.size,
-      duration: 0,
-      width: 0,
-      height: 0,
-      codec: '',
-      fps: 0,
-      hasAudio: !file.type.startsWith('image/'),
-      videoStart: 0,
-      audioOnly: file.type.startsWith('audio/'),
-      image: file.type.startsWith('image/'),
-      previewUrl: 'local',
-      previewSize: file.size,
-      preparing: null,
-      peaksUrl: null,
-      exportProblem: null,
-      signature: null,
-      error: null,
-      file,
-    })
+    try {
+      listos.push(await guardarMedio(file))
+    } catch (e) {
+      events.notice(`No se pudo traer ${file.name}: ${(e as Error).message}`)
+    }
+  for (const info of listos) events.imported(info)
 }
 
 export const platform = {
@@ -738,3 +732,6 @@ export const platform = {
   shot: (name: string) => call<null>('shot', { name }),
   report: (report: unknown) => call<null>('report', { report }),
 }
+
+// En la app del teléfono los proyectos y sus archivos los guarda ella misma.
+if (movil) Object.assign(platform, datosMovil)

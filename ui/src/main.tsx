@@ -15,6 +15,7 @@ import '@fontsource-variable/dm-sans'
 import './styles.css'
 import { loadSamples } from './media/samples'
 import { fitSmallScreen } from './demo'
+import { movil } from './movil'
 import './media/svg'
 import { language, loadLanguage } from './i18n/lang'
 
@@ -46,9 +47,10 @@ else {
   void import('./ia').then((m) => {
     if (hosted) m.startAi()
     if (served) m.startServedAi()
-    else if (!hosted) m.startBrowserAi()
+    else if (!hosted && !movil) m.startBrowserAi()
   })
   startAgente()
+  if (movil) void import('./movilAtras').then((m) => m.escucharAtras())
   if (hosted && !inTab) void import('./compartido').then((m) => m.empezarNube())
   // Antes de abrir nada: las ventanas que trabajan solas no lo piden y ven los videos a su tamaño.
   platform.proxyMode(usePrefs.getState().proxies)

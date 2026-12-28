@@ -1,0 +1,14 @@
+{
+  "name": "primecut-movil",
+  "license": "MIT",
+  "version": "1.10.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}
