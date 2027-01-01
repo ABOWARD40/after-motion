@@ -164,8 +164,23 @@ html.phone:has(textarea:focus, input:focus) .phone-ajustes {
   display: none;
 }
 
-html.phone:has(textarea:focus, #title-text:focus) .viewer {
-  max-height: 36dvh;
+html.phone:has(textarea:focus, #title-text:focus) .viewer,
+html.phone.teclado .viewer {
+  max-height: 32dvh;
+}
+
+/* Con el teclado, la hoja de ajustes se queda encima del teclado y debajo de la vista previa. */
+html.phone.teclado .work > main > .inspector {
+  top: auto;
+  bottom: var(--teclado, 0px);
+  height: min(38dvh, calc(100dvh - 32dvh - var(--teclado, 0px) - 52px));
+  min-height: 140px;
+  overflow: auto;
+}
+
+html.phone.teclado .timeline,
+html.phone.teclado .barra-modulos {
+  display: none;
 }
 
 html[dir='rtl'] .home,

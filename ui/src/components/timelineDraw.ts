@@ -27,7 +27,7 @@ import type { currentSound, Media } from '../store'
 import { canvasColors, holoPaint, LETRA_INTERFAZ, type CanvasInk } from '../theme'
 import { GUTTER } from '../timelineView'
 import { clock } from './format'
-import { tr } from '../i18n/lang'
+import { shownName, tr } from '../i18n/lang'
 
 export const RULER = 22
 export const PAD = 4
@@ -498,7 +498,18 @@ export function drawTimeline(
         ? { fill: tint, line: tint }
         : { fill: '#223a5e', line: '#3d5a86' }
     box(clip, left, right, rows.main, MAIN, colors, selected.has(clip.id), () => {
-      if (clip.inner) {
+      if (phone && clip.title) {
+        g.fillStyle = '#ffffff'
+        g.font = `700 13px ${LETRA_INTERFAZ}`
+        g.textBaseline = 'middle'
+        const words = shownName(clip.title.text || clip.name || '').replace(/\s+/g, ' ')
+        const room = Math.max(0, Math.min(right, view.width) - Math.max(left, GUTTER) - 28)
+        let shown = words
+        if (room < 18) shown = ''
+        else while (shown.length > 1 && g.measureText(shown + (shown === words ? '' : '…')).width > room) shown = shown.slice(0, -1)
+        if (shown) g.fillText(shown === words ? words : `${shown}…`, Math.max(left, GUTTER) + 22, rows.main + MAIN / 2)
+        g.textBaseline = 'alphabetic'
+      } else if (clip.inner) {
         // Se enseña la primera imagen que lleve dentro.
         const shownInside = everyClip([...clip.inner.clips, ...clip.inner.items]).find((c) => scene.media(c.mediaId)?.asset)
         if (shownInside) filmstrip(scene.media(shownInside.mediaId), shownInside, left, right, rows.main, FILM)
@@ -543,8 +554,8 @@ export function drawTimeline(
   // Las piezas (textos, formas y gráficos) llevan la marca y no un morado: grafito con el degradado holográfico, que
   // corre a lo ancho del timeline (cada pieza enseña su tramo). Las rayas van en los tonos claros, que se leen sobre
   // el grafito con los dos temas; el hilo cruza el fondo de las pistas y toma los del tema.
-  const piece: ClipPaint = {
-    fill: '#232329',
+    const piece: ClipPaint = {
+    fill: phone ? '#3a3148' : '#232329',
     line: holoPaint(g, true, GUTTER, 0, width, 0),
     wave: '#e4e4ea',
     sheen: holoPaint(g, true, GUTTER, 0, width, 0, 0.13),
@@ -567,7 +578,7 @@ export function drawTimeline(
       : item.title
       ? piece
       : video
-      ? { fill: '#2b4468', line: '#4b6d9c', wave: '#8fb4e8' }
+      ? { fill: phone ? '#34527a' : '#2b4468', line: '#4b6d9c', wave: '#8fb4e8' }
       : (media ? media.info.audioOnly : scene.audioOnly?.(item.mediaId))
         ? { fill: '#1f5c3b', line: '#2f8556', wave: '#6fdc9a' }
         : { fill: '#1c5160', line: '#2c7688', wave: '#67cbe0' }
@@ -584,7 +595,7 @@ export function drawTimeline(
         g.fillStyle = '#ffffff'
         g.font = `700 13px ${LETRA_INTERFAZ}`
         g.textBaseline = 'middle'
-        const words = (item.title.text || item.name || '').replace(/\s+/g, ' ')
+        const words = shownName(item.title.text || item.name || '').replace(/\s+/g, ' ')
         const room = Math.max(0, Math.min(right, view.width) - Math.max(left, GUTTER) - 28)
         let shown = words
         if (room < 18) shown = ''
@@ -699,10 +710,10 @@ export function drawTimeline(
   }
   // La principal lleva el degradado de la marca, salvo que tenga su color.
   const nombreDe = (lane: number, fallback: string) => {
-    if (!phone || tracks[lane]?.name) return fallback
+    if (!phone || tracks[lane]?.name) return shownName(fallback)
     const pieza = lane === 0 ? list.find((c) => !isGap(c) && !isBase(c)) : connected.find((i) => i.lane === lane)
-    const texto = pieza?.title?.text?.replace(/\s+/g, ' ').trim() || pieza?.name || scene.media(pieza?.mediaId ?? '')?.info.name
-    return texto || fallback
+    const texto = pieza?.name || pieza?.title?.text?.replace(/\s+/g, ' ').trim() || scene.media(pieza?.mediaId ?? '')?.info.name
+    return texto ? shownName(texto) : shownName(fallback)
   }
   label(nombreDe(0, tracks[0]?.name ?? tr(namedTrack(tracks, 0))), tagColor(tracks[0]?.color) ?? holoPaint(g, dark, 0, rows.main + MAIN / 2 - 7, 0, rows.main + MAIN / 2 + 7), rows.main, MAIN)
   for (const lane of rows.lanes) {

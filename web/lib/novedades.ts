@@ -17,6 +17,7 @@ export const versiones: Version[] = [
     numero: '1.10.1',
     cambios: [
       'After Motion 1.1.0 para Android: la misma aplicación que ya funcionaba en el teléfono, ahora en árabe, con las 248 plantillas, el timeline de cápsulas, los proveedores de IA y las letras.',
+      'After Motion: los rótulos de las plantillas, los nombres de las pistas y los parámetros del inspector salen en árabe, y el timeline del teléfono enseña cada pieza en su cápsula.',
       'El icono de After Motion es el concepto 2: WARD manuscrito dentro del triángulo de reproducción, en degradado naranja a magenta.',
       'Conector para Claude: pide un video y descarga el proyecto listo para abrir, sin instalar nada en tu IA.',
       'Prime Cut Pro para Android, en pruebas: crea, anima y exporta tus videos desde el teléfono.',

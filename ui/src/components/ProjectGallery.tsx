@@ -11,7 +11,7 @@ import { notify, openReady, openTemplateFile } from '../store'
 import { parse } from '../model/project'
 import { clock } from './format'
 import { LoadMore, TILE_STEP, useScrollLoad } from './ScrollLoad'
-import { searchable } from '../i18n/lang'
+import { searchable, tr } from '../i18n/lang'
 
 const WIDE = 220
 
@@ -106,7 +106,7 @@ function Card({ project }: { project: ReadyProject }) {
       </span>
       <strong>{project.name}</strong>
       <small>
-        {project.imagen ? project.note : `${plan.ratio} · ${plan.items.length} piezas`}
+        {project.imagen ? project.note : `${plan.ratio} · ${plan.items.length} ${tr('piezas')}`}
       </small>
     </button>
   )

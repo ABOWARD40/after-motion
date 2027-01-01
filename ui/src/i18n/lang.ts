@@ -214,6 +214,18 @@ export function plain(text: string): string {
   return out.replace(/[«»]/g, '')
 }
 
+/** Nombre que se enseña: la mitad árabe de «árabe | inglés», o la traducción si la hay. */
+export function shownName(text: string): string {
+  const parts = text.split('|')
+  if (parts.length === 2) {
+    const left = parts[0].trim()
+    const right = parts[1].trim()
+    if (language === 'ar' && /\p{Script=Arabic}/u.test(left)) return left
+    if (language === 'en' && right) return right
+  }
+  return tr(text)
+}
+
 /** El texto en el idioma de la interfaz. Lo que no está en el diccionario sale como está. */
 export function tr(text: string): string {
   if (language === 'es') return quoted(text) ? plain(text) : text
