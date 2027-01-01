@@ -10,7 +10,8 @@ Kotlin calls `window.AfterMotion.<method>(...)`. The engine pushes events throug
 |---|---|
 | `ready()` | `{ ok, native }` |
 | `home()` | `{ projects, templates }` |
-| `openTemplate(id)` | snapshot |
+| `openTemplate(id)` | snapshot; opens the ready template in the timeline editor |
+| `templatePoster(id)` | JPEG data URL of the template card, same poster frame as the original home |
 | `openProject(id)` | snapshot |
 | `newProject(name)` | snapshot |
 | `closeProject()` | snapshot |

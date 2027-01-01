@@ -17,3 +17,9 @@ The desktop app talks to Drive through the Windows host (`MainWindow.Cloud.cs` a
 So Spaces can sync a project between two Windows copies that share the same Drive folder. It cannot yet sync Android and Windows until the phone gets the same Google Drive host, or the project file is copied by hand.
 
 Phase 1 does not add a new account system. The original Spaces code stays in the engine for a later native screen.
+
+## Where templates come from
+
+Ready templates are not downloaded from a template server. Built-in projects live in `ui/src/model/ready.ts`. Instagram recreations are local JSON under `ui/src/model/instagram/` and load on demand from the app bundle. Sample photos ship in the web assets.
+
+Catalog fonts are the exception: the first time a Fontsource face is used, the engine fetches it from `api.fontsource.org` and `cdn.jsdelivr.net`, then keeps it on the device. After that first download the face works offline. Templates that only use bundled faces do not need the network.

@@ -11,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -29,19 +28,23 @@ fun AfterMotionRoot(activity: MainActivity) {
     var aboutOpen by remember { mutableStateOf(false) }
     var snapshot by remember { mutableStateOf<SnapshotUi?>(null) }
     var projects by remember { mutableStateOf<List<NamedItem>>(emptyList()) }
-    var templates by remember { mutableStateOf<List<NamedItem>>(emptyList()) }
+    var templates by remember { mutableStateOf<List<HomeTemplate>>(emptyList()) }
 
     LaunchedEffect(prefs) {
         applyLocale(activity, prefs.arabic)
     }
 
+    fun loadHome() {
+        activity.engine.call("home") { raw ->
+            projects = parseNamedList(raw, "projects")
+            templates = parseHomeTemplates(raw)
+        }
+    }
+
     LaunchedEffect(activity.engineReady) {
         if (!activity.engineReady) return@LaunchedEffect
         activity.engine.call("setPreviewQuality", 720)
-        activity.engine.call("home") { raw ->
-            projects = parseNamedList(raw, "projects")
-            templates = parseNamedList(raw, "templates")
-        }
+        loadHome()
         activity.listen { event ->
             when (event.optString("type")) {
                 "state" -> parseSnapshot(event.optJSONObject("snapshot")?.toString())?.let {
@@ -80,16 +83,14 @@ fun AfterMotionRoot(activity: MainActivity) {
                         onClose = {
                             activity.engine.call("closeProject") {
                                 screen = "home"
-                                activity.engine.call("home") { raw ->
-                                    projects = parseNamedList(raw, "projects")
-                                    templates = parseNamedList(raw, "templates")
-                                }
+                                loadHome()
                             }
                         },
                         onSettings = { settingsOpen = true },
                     )
                     else -> HomeScreen(
                         ready = activity.engineReady,
+                        activity = activity,
                         projects = projects,
                         templates = templates,
                         onSettings = { settingsOpen = true },
@@ -140,7 +141,7 @@ private fun savePrefs(context: Context, prefs: AppPrefs) {
 }
 
 private fun applyLocale(context: Context, arabic: Boolean) {
-    val locale = if (arabic) Locale("ar") else Locale.ENGLISH
+    val locale = if (arabic) Locale.forLanguageTag("ar") else Locale.ENGLISH
     Locale.setDefault(locale)
     val config = context.resources.configuration
     config.setLocale(locale)

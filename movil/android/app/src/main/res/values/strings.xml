@@ -41,4 +41,21 @@
     <string name="license_mit">Prime Cut Pro is MIT licensed. This app keeps that license and credits the original project.</string>
     <string name="engine_loading">Loading editor…</string>
     <string name="resolution">Resolution</string>
+    <string name="home_hero">Bring your ideas to life</string>
+    <string name="home_hero_note">Ads, intros and animated text from ready pieces. Everything stays on the phone.</string>
+    <string name="continue_edit">Continue editing</string>
+    <string name="ready_templates">Ready templates</string>
+    <string name="search">Search</string>
+    <string name="cat_all">All</string>
+    <string name="cat_ready">Ready</string>
+    <string name="cat_recreations">Recreations</string>
+    <string name="cat_starters">Starters</string>
+    <string name="cat_vertical">Vertical</string>
+    <string name="cat_pieces">Pieces</string>
+    <string name="advanced_edit">Advanced edit</string>
+    <string name="aspect">Aspect</string>
+    <string name="texts">Texts</string>
+    <string name="colors">Colors</string>
+    <string name="replace">Replace</string>
+    <string name="change_color">Change</string>
 </resources>

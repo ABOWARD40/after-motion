@@ -38,4 +38,21 @@
     <string name="license_mit">Prime Cut Pro مرخّص برخصة MIT. هذا التطبيق يحتفظ بالرخصة وينسب المشروع الأصلي.</string>
     <string name="engine_loading">جارٍ تحميل المحرر…</string>
     <string name="resolution">الدقة</string>
+    <string name="home_hero">أعط أفكارك حياة</string>
+    <string name="home_hero_note">إعلانات ومقدمات ونص متحرك من قطع جاهزة. كل شيء يبقى على الهاتف.</string>
+    <string name="continue_edit">متابعة التحرير</string>
+    <string name="ready_templates">قوالب جاهزة للاستخدام</string>
+    <string name="search">بحث</string>
+    <string name="cat_all">الكل</string>
+    <string name="cat_ready">جاهزة</string>
+    <string name="cat_recreations">إعادة إنشاء</string>
+    <string name="cat_starters">للبدء</string>
+    <string name="cat_vertical">عمودي</string>
+    <string name="cat_pieces">قطع</string>
+    <string name="advanced_edit">تحرير متقدم</string>
+    <string name="aspect">النسبة</string>
+    <string name="texts">النصوص</string>
+    <string name="colors">الألوان</string>
+    <string name="replace">استبدال</string>
+    <string name="change_color">تغيير</string>
 </resources>

@@ -17,7 +17,7 @@
  * - setPreviewQuality(shortSide)
  */
 import { commands } from '../commands'
-import { addTitle, openReady, openTemplateFile } from '../additions'
+import { addTitle } from '../additions'
 import { exportarMovil } from '../movilExport'
 import { loadReady, READY } from '../model/ready'
 import { ADJUSTMENT } from '../model/fx'
@@ -41,6 +41,7 @@ import {
 } from '../store'
 import { thumbnails } from '../media/shared'
 import { nativo } from './flag'
+import { homeTemplates, openTemplate as openCatalogTemplate, templatePoster } from './templates'
 
 export interface NativeClip {
   id: number
@@ -239,17 +240,12 @@ async function home() {
       duration: project.duration,
       thumbnail: project.thumbnail ?? null,
     })),
-    templates: READY.map((template) => ({ id: template.id, name: template.name, note: template.note })),
+    templates: await homeTemplates(),
   }
 }
 
 async function openTemplate(id: string): Promise<NativeSnapshot> {
-  await loadReady()
-  const template = READY.find((item) => item.id === id)
-  if (!template) throw new Error('Template not found')
-  if (template.file) await openTemplateFile(template.name, template.file)
-  else await openReady(template.name, template.plan)
-  useStore.setState({ screen: 'editor' })
+  await openCatalogTemplate(id)
   return snapshot()
 }
 
@@ -286,6 +282,7 @@ const api = {
   home,
   snapshot,
   openTemplate,
+  templatePoster,
   openProject: async (id: string) => {
     await openStored(id)
     return snapshot()
