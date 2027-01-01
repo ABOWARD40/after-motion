@@ -20,7 +20,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun SettingsScreen(prefs: AppPrefs, onChange: (AppPrefs) -> Unit, onAbout: () -> Unit, onBack: () -> Unit) {
+fun SettingsScreen(
+    prefs: AppPrefs,
+    onChange: (AppPrefs) -> Unit,
+    onAbout: () -> Unit,
+    onBack: () -> Unit,
+    onFonts: () -> Unit = {},
+    onThmanyah: () -> Unit = {},
+    onFolder: () -> Unit = {},
+    onBackup: () -> Unit = {},
+    onRestore: () -> Unit = {},
+    onDrive: () -> Unit = {},
+) {
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
@@ -38,6 +49,12 @@ fun SettingsScreen(prefs: AppPrefs, onChange: (AppPrefs) -> Unit, onAbout: () ->
             TextButton(onClick = { onChange(prefs.copy(arabic = true)) }) { Text(stringResource(R.string.language_ar)) }
             TextButton(onClick = { onChange(prefs.copy(arabic = false)) }) { Text(stringResource(R.string.language_en)) }
         }
+        TextButton(onClick = onFonts) { Text(stringResource(R.string.fonts)) }
+        TextButton(onClick = onThmanyah) { Text(stringResource(R.string.thmanyah)) }
+        TextButton(onClick = onFolder) { Text(stringResource(R.string.choose_folder)) }
+        TextButton(onClick = onBackup) { Text(stringResource(R.string.backup)) }
+        TextButton(onClick = onRestore) { Text(stringResource(R.string.restore)) }
+        TextButton(onClick = onDrive) { Text(stringResource(R.string.drive_backup)) }
         TextButton(onClick = onAbout) { Text(stringResource(R.string.about)) }
     }
 }

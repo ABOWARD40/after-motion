@@ -21,6 +21,8 @@ const server = createServer((req, res) => {
 
 await new Promise((resolve) => server.listen(4177, resolve))
 
+const downloads = '/tmp/aftermotion-export'
+await import('node:fs').then((fs) => fs.mkdirSync(downloads, { recursive: true }))
 const chrome = spawn('google-chrome', [
   '--headless=new',
   '--disable-gpu',
@@ -67,6 +69,7 @@ const send = (method, params = {}) => new Promise((resolve) => {
 })
 
 await send('Runtime.enable')
+await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads, eventsEnabled: true })
 let ready = false
 for (let i = 0; i < 40; i++) {
   const result = await send('Runtime.evaluate', { expression: 'Boolean(window.AfterMotion)', returnByValue: true })
@@ -85,7 +88,7 @@ const evaluate = async (expression) => {
 }
 
 const home = await evaluate('window.AfterMotion.home()')
-if (!home?.templates?.length) throw new Error('No templates')
+if (home?.templates?.length !== 59) throw new Error(`Expected 59 home templates, got ${home?.templates?.length}`)
 const ids = home.templates.slice(0, 3).map((item) => item.id)
 for (const id of ids) {
   const snap = await evaluate(`window.AfterMotion.openTemplate(${JSON.stringify(id)})`)
@@ -96,7 +99,16 @@ for (const id of ids) {
   const text = snap.tracks.flatMap((track) => track.clips).find((clip) => clip.kind === 'text')
   if (text) await evaluate(`window.AfterMotion.updateText(${text.id}, "After Motion")`)
 }
-console.log(JSON.stringify({ templates: home.templates.length, opened: ids }))
+await evaluate('window.AfterMotion.newProject("Export check")')
+await evaluate('window.AfterMotion.addText()')
+const exported = await evaluate('window.AfterMotion.exportVideo(240)')
+await wait(1500)
+const files = (await import('node:fs')).readdirSync(downloads).filter((name) => name.endsWith('.mp4'))
+if (!files.length) throw new Error('Export did not produce a video file')
+const video = `${downloads}/${files[0]}`
+const size = (await import('node:fs')).statSync(video).size
+if (size < 1000) throw new Error(`Export file is too small: ${size}`)
+console.log(JSON.stringify({ templates: home.templates.length, opened: ids, exported, video, size }))
 socket.close()
 chrome.kill()
 server.close()

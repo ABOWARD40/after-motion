@@ -1,4 +1,4 @@
-<!-- fuente: CHANGELOG.md c1e39a34c88a -->
+<!-- fuente: CHANGELOG.md e5a4dc937f0c -->
 # Changelog
 
 *[Español](CHANGELOG.md) · English*
@@ -8,6 +8,10 @@ What's new in each version of Prime Cut Pro, newest first. Generated from `web/l
 
 ## 1.10.1 — in preparation
 
+- After Motion: the home shows the same 59 templates as Prime Cut, recreations first.
+- After Motion: imports Alight Motion projects and reports anything that cannot be converted.
+- After Motion: Arabic fonts are included, and Thmanyah is downloaded from its official page and kept.
+- After Motion: Settings, Fonts can add several font files or a ZIP, preview them in Arabic, and rename or delete them.
 - Claude connector: ask for a video and download the project ready to open, with nothing to install in your AI.
 - Prime Cut Pro for Android, in testing: create, animate and export your videos from your phone.
 - Pets with glasses, a mask or an eye patch look sideways and their eyes stay inside.

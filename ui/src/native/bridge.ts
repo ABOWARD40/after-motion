@@ -45,6 +45,9 @@ import { nativo } from './flag'
 import { homeTemplates, openTemplate as openCatalogTemplate, templatePoster } from './templates'
 import { setNativePanel } from './panel'
 import { importAlightXml } from './alight'
+import { adoptFont } from '../media/ownfonts'
+import { localDeleteFont, localFontList, localRenameFont, localSaveFont } from '../media/localfonts'
+import { platform } from '../platform'
 import type { State } from '../store'
 
 export interface NativeClip {
@@ -296,6 +299,18 @@ const api = {
     setNativePanel(null)
     return snapshot()
   },
+  registerFont: async (name: string, data: string) => {
+    try {
+      const meta = await localSaveFont(name, data)
+      if (meta.status === 'added') await adoptFont({ ...meta, data })
+      return meta
+    } catch (error) {
+      return { status: 'broken', error: error instanceof Error ? error.message : 'broken' }
+    }
+  },
+  listFonts: () => localFontList(),
+  renameFont: (id: string, name: string) => localRenameFont(id, name),
+  deleteFont: (id: string) => localDeleteFont(id),
   importAlight: async (xml: string) => {
     const imported = importAlightXml(xml)
     await createProject(imported.report.title)

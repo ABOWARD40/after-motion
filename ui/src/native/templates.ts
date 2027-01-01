@@ -17,6 +17,7 @@ export interface HomeTemplate {
   ratio: string
   seconds: number
   pieces: number
+  group: 'recreations' | 'ready'
 }
 
 const planOf = (id: string): MotionPlan | null => {
@@ -35,6 +36,7 @@ export async function homeTemplates(): Promise<HomeTemplate[]> {
       ratio: plan.ratio,
       seconds: plan.seconds,
       pieces: plan.items.length,
+      group: /^(ig|rv)-/.test(template.id) ? 'recreations' : 'ready',
     }
   })
 }

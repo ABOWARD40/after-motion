@@ -541,13 +541,14 @@ export const platform = {
   /** Las instaladas con sus pesos y su cursiva; se vuelve a pedir al abrir el selector. */
   installedFonts: () => (webview ? call<InstalledFont[]>('installedFonts') : Promise.resolve([])),
   /** Las letras que la persona importó a su biblioteca. */
-  ownFonts: () => (webview ? call<OwnFont[]>('ownFonts') : Promise.resolve([])),
+  ownFonts: () => (webview ? call<OwnFont[]>('ownFonts') : import('./media/localfonts').then((m) => m.localOwnFonts())),
   /** El archivo de una letra importada, en base64. */
-  fontData: (id: string) => call<string>('fontData', { font: id }),
+  fontData: (id: string) => (webview ? call<string>('fontData', { font: id }) : import('./media/localfonts').then((m) => m.localFontData(id))),
   /** Elegir un archivo de letra (.ttf, .otf, .woff, .woff2) e importarlo. */
   importFont: () => (webview ? call<OwnFont | null>('importFont') : Promise.resolve(null)),
   /** Guardar una letra que se arrastró hasta el selector. */
-  saveFont: (name: string, data: string) => call<OwnFont>('saveFont', { name, data }),
+  saveFont: (name: string, data: string) =>
+    webview ? call<OwnFont>('saveFont', { name, data }) : import('./media/localfonts').then((m) => m.localSaveFont(name, data)),
   /** Tamaño de toda la interfaz: 1 = el normal de Windows. */
   zoom: (factor: number) => {
     if (ownWindow) ownWindow.zoom(factor)

@@ -38,6 +38,7 @@ fun AfterMotionRoot(activity: MainActivity) {
     var screen by remember { mutableStateOf("home") }
     var settingsOpen by remember { mutableStateOf(false) }
     var aboutOpen by remember { mutableStateOf(false) }
+    var fontsOpen by remember { mutableStateOf(false) }
     var snapshot by remember { mutableStateOf<SnapshotUi?>(null) }
     var projects by remember { mutableStateOf<List<NamedItem>>(emptyList()) }
     var templates by remember { mutableStateOf<List<HomeTemplate>>(emptyList()) }
@@ -79,6 +80,7 @@ fun AfterMotionRoot(activity: MainActivity) {
                 when {
                     showSplash -> OpeningSplash(onFinished = { showSplash = false })
                     aboutOpen -> AboutScreen(onBack = { aboutOpen = false })
+                    fontsOpen -> FontsScreen(activity = activity, onBack = { fontsOpen = false })
                     settingsOpen -> SettingsScreen(
                         prefs = prefs,
                         onChange = {
@@ -87,6 +89,12 @@ fun AfterMotionRoot(activity: MainActivity) {
                         },
                         onAbout = { aboutOpen = true },
                         onBack = { settingsOpen = false },
+                        onFonts = { fontsOpen = true },
+                        onThmanyah = { activity.openThmanyah() },
+                        onFolder = { activity.chooseAddonFolder() },
+                        onBackup = { activity.backupAddons(false) },
+                        onRestore = { activity.restoreAddons() },
+                        onDrive = { activity.backupAddons(true) },
                     )
                     screen == "editor" -> EditorScreen(
                         activity = activity,

@@ -9,7 +9,10 @@ Kotlin calls `window.AfterMotion.<method>(...)`. The engine pushes events throug
 | Method | Result |
 |---|---|
 | `ready()` | `{ ok, native }` |
-| `home()` | `{ projects, templates }` |
+| `home()` | `{ projects, templates }` — the same 59 ready templates as the original home, recreations first |
+| `openPanel(section)` / `closePanel()` | opens an original editor panel in the native sheet |
+| `importAlight(xml)` | imports an Alight Motion scene and returns an import report |
+| `registerFont(name, data)` | registers a downloaded font for offline use |
 | `openTemplate(id)` | snapshot; opens the ready template in the timeline editor |
 | `templatePoster(id)` | JPEG data URL of the template card, same poster frame as the original home |
 | `openProject(id)` | snapshot |

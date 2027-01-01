@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { toggleFavorite, useFavorites, used } from '../favorites'
 import { fontCatalog, loadFont, type CatalogFont } from '../media/webfonts'
 import { importOwnFont, importOwnFontFile, ownFontCatalog } from '../media/ownfonts'
+import { onLocalFonts } from '../media/localfonts'
 import { systemFontEntries, systemFonts } from '../media/systemfonts'
 import { projectLibrary } from '../model/library'
 import { familyOf, fontFamilyKey, FONTS, type Title } from '../model/title'
@@ -45,8 +46,10 @@ function useFonts() {
       .then((list) => !gone && (setWeb(list), setProblem('')))
       .catch((e: Error) => !gone && setProblem(e.message))
       .finally(() => !gone && setLoading(false))
+    const stop = onLocalFonts(() => setAttempt((n) => n + 1))
     return () => {
       gone = true
+      stop()
     }
   }, [attempt])
 
@@ -128,7 +131,7 @@ function Card({ font, chosen, onPick, sample }: { font: CatalogFont; chosen: boo
 }
 
 /** Lo que se escribe en cada muestra: el texto de verdad si lo hay (su primera línea), y si no, uno de ejemplo. */
-export const sampleOf = (text: string | undefined): string => text?.split(/\r?\n/).find((line) => line.trim())?.trim().slice(0, 48) || 'Aa ¡Hola! 123'
+export const sampleOf = (text: string | undefined): string => text?.split(/\r?\n/).find((line) => line.trim())?.trim().slice(0, 48) || 'أبجد Aa 123'
 
 export function FontGrid({ value, onPick, text }: { value?: string; onPick: (value: string) => void; text?: string }) {
   const sample = sampleOf(text)

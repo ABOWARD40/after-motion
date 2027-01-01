@@ -31,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,6 +48,7 @@ data class HomeTemplate(
     val ratio: String,
     val seconds: Double,
     val pieces: Int,
+    val group: String,
 )
 
 @Composable
@@ -111,48 +113,29 @@ fun HomeScreen(
                 }
             }
             item(span = { GridItemSpan(2) }) {
-                Text(stringResource(R.string.ready_templates), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+                Text(
+                    stringResource(R.string.ready_templates) + " · " + templates.size,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
             }
-            items(templates, key = { it.id }) { template ->
-                LaunchedEffect(template.id) {
-                    if (posters[template.id] == null) {
-                        activity.engine.call("templatePoster", template.id) { raw ->
-                            val url = raw?.trim('"').orEmpty()
-                            if (url.startsWith("data:image")) posters[template.id] = url
-                        }
-                    }
+            val recreations = templates.filter { it.group == "recreations" }
+            val ready = templates.filter { it.group != "recreations" }
+            if (recreations.isNotEmpty()) {
+                item(span = { GridItemSpan(2) }) {
+                    Text(stringResource(R.string.cat_recreations), style = MaterialTheme.typography.titleSmall)
                 }
-                Column(
-                    Modifier
-                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
-                        .clickable { onOpenTemplate(template.id) }
-                        .padding(8.dp),
-                ) {
-                    val bitmap = posters[template.id]?.let { decodePoster(it) }
-                    if (bitmap != null) {
-                        Image(
-                            bitmap.asImageBitmap(),
-                            contentDescription = template.name,
-                            modifier = Modifier.fillMaxWidth().aspectRatio(if (template.ratio == "16:9") 16f / 9f else 9f / 16f),
-                            contentScale = ContentScale.Crop,
-                        )
-                    } else {
-                        Column(
-                            Modifier
-                                .fillMaxWidth()
-                                .aspectRatio(if (template.ratio == "16:9") 16f / 9f else 9f / 16f)
-                                .background(Color(0xFF1B1E27), RoundedCornerShape(12.dp))
-                                .padding(8.dp),
-                        ) {
-                            Text(template.name, color = Color.White, style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                    Text(template.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
-                    Text(
-                        "${template.ratio} · ${template.pieces}",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+            }
+            items(recreations, key = { it.id }) { template ->
+                TemplateCard(template, posters, activity, onOpenTemplate)
+            }
+            if (ready.isNotEmpty()) {
+                item(span = { GridItemSpan(2) }) {
+                    Text(stringResource(R.string.cat_ready), style = MaterialTheme.typography.titleSmall)
                 }
+            }
+            items(ready, key = { it.id }) { template ->
+                TemplateCard(template, posters, activity, onOpenTemplate)
             }
             if (projects.isNotEmpty()) {
                 item(span = { GridItemSpan(2) }) {
@@ -173,6 +156,51 @@ fun HomeScreen(
     }
 }
 
+@Composable
+private fun TemplateCard(
+    template: HomeTemplate,
+    posters: MutableMap<String, String>,
+    activity: MainActivity,
+    onOpenTemplate: (String) -> Unit,
+) {
+    LaunchedEffect(template.id) {
+        if (posters[template.id] == null) {
+            activity.engine.call("templatePoster", template.id) { raw ->
+                val url = raw?.trim('"').orEmpty()
+                if (url.startsWith("data:image")) posters[template.id] = url
+            }
+        }
+    }
+    Column(
+        Modifier
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+            .clickable { onOpenTemplate(template.id) }
+            .padding(8.dp),
+    ) {
+        val bitmap = posters[template.id]?.let { decodePoster(it) }
+        if (bitmap != null) {
+            Image(
+                bitmap.asImageBitmap(),
+                contentDescription = template.name,
+                modifier = Modifier.fillMaxWidth().aspectRatio(if (template.ratio == "16:9") 16f / 9f else 9f / 16f),
+                contentScale = ContentScale.Crop,
+            )
+        } else {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(if (template.ratio == "16:9") 16f / 9f else 9f / 16f)
+                    .background(Color(0xFF1B1E27), RoundedCornerShape(12.dp))
+                    .padding(8.dp),
+            ) {
+                Text(template.name, color = Color.White, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        Text(template.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
+        Text("${template.ratio} · ${template.pieces}", style = MaterialTheme.typography.bodySmall)
+    }
+}
+
 fun parseHomeTemplates(json: String?): List<HomeTemplate> {
     if (json.isNullOrBlank()) return emptyList()
     val array = JSONObject(json).optJSONArray("templates") ?: return emptyList()
@@ -187,6 +215,7 @@ fun parseHomeTemplates(json: String?): List<HomeTemplate> {
                     ratio = item.optString("ratio", "16:9"),
                     seconds = item.optDouble("seconds"),
                     pieces = item.optInt("pieces"),
+                    group = item.optString("group", "ready"),
                 ),
             )
         }

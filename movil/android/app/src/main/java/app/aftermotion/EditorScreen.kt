@@ -208,6 +208,12 @@ fun EditorScreen(
                 Tool(Icons.Outlined.Speed, stringResource(R.string.transitions)) { panel = "transitions" }
                 Tool(Icons.Outlined.AutoAwesome, stringResource(R.string.captions)) { panel = "captions" }
                 Tool(Icons.Outlined.Speed, stringResource(R.string.animate)) { panel = "animations" }
+                Tool(Icons.Outlined.TextFields, stringResource(R.string.text)) { panel = "text" }
+                Tool(Icons.Outlined.AutoAwesome, stringResource(R.string.graphics)) { panel = "graphics" }
+                Tool(Icons.Outlined.Speed, stringResource(R.string.keyframes)) { panel = "keyframes" }
+                Tool(Icons.Outlined.Add, stringResource(R.string.macros)) { panel = "macros" }
+                Tool(Icons.Outlined.Settings, stringResource(R.string.review)) { panel = "review" }
+                Tool(Icons.Outlined.Settings, stringResource(R.string.project)) { panel = "project" }
                 Tool(Icons.Outlined.Delete, stringResource(R.string.delete)) {
                     activity.engine.call("removeSelected") { refresh() }
                 }
@@ -217,9 +223,7 @@ fun EditorScreen(
                         editing = true
                     }
                 }
-                Tool(Icons.Outlined.Add, stringResource(R.string.add)) {
-                    activity.engine.call("addText") { refresh() }
-                }
+                Tool(Icons.Outlined.Add, stringResource(R.string.export)) { panel = "export" }
             }
         }
 
