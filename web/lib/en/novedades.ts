@@ -5,6 +5,12 @@ export const versiones: Version[] = [
   {
     numero: '1.10.1',
     cambios: [
+      'After Motion: the home shows the same 59 templates as Prime Cut, recreations first.',
+      'After Motion: imports Alight Motion projects and reports anything that cannot be converted.',
+      'After Motion: Arabic fonts are included, and Thmanyah is downloaded from its official page and kept.',
+      'After Motion: Settings, Fonts can add several font files or a ZIP, preview them in Arabic, and rename or delete them.',
+      'After Motion: Settings, AI gathers the OpenAI-compatible providers and stores the key encrypted on the phone.',
+      'After Motion: after reinstall, it asks once for Documents/AfterMotion and restores fonts and add-ons.',
       'Claude connector: ask for a video and download the project ready to open, with nothing to install in your AI.',
       'Prime Cut Pro for Android, in testing: create, animate and export your videos from your phone.',
       'Pets with glasses, a mask or an eye patch look sideways and their eyes stay inside.',

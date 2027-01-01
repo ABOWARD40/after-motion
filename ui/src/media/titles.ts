@@ -125,7 +125,19 @@ interface Run {
   x: number
   y: number
   gap?: number
+  /** Palabra ya formada: se pinta entera y se recorta a esta letra, para que el árabe siga unido. */
+  shapeWord?: string
+  shapeX?: number
+  shapeWidth?: number
 }
+
+/** Letras que se unen (árabe y escrituras parecidas). Dibujarlas sueltas rompe la forma. */
+const JOINING = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/
+
+const graphemes = (text: string): string[] =>
+  typeof Intl !== 'undefined' && 'Segmenter' in Intl
+    ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map((part) => part.segment)
+    : Array.from(text)
 
 /** Una pieza que se mueve por su cuenta: una letra, una palabra, una línea o todo. */
 interface Piece {
@@ -192,7 +204,31 @@ function pieces(layout: Layout, unit: Unit, step: number, measure: (text: string
       const width = line.x + measure(before) + opened(before) - x
       if (unit === 'word') return [piece([{ text: part, x, y: line.y }], x, width, line.y, row, word, 0)]
       let inside = start
-      return Array.from(part).map((letter) => {
+      const letters = graphemes(part)
+      if (JOINING.test(part)) {
+        // El ancho de cada letra sale de la palabra ya formada, no de la letra suelta.
+        const wordX = line.x + measure(start) + opened(start)
+        const wordWidth = measure(part)
+        let taken = ''
+        return letters.map((letter) => {
+          const before = measure(taken)
+          taken += letter
+          const upto = measure(taken)
+          const wide = Math.max(0.5, upto - before)
+          // En árabe la primera letra queda a la derecha de la palabra formada.
+          const lx = wordX + wordWidth - upto
+          return piece(
+            [{ text: letter, x: lx, y: line.y, shapeWord: part, shapeX: wordX, shapeWidth: wordWidth }],
+            lx,
+            wide,
+            line.y,
+            row,
+            word,
+            chars++,
+          )
+        })
+      }
+      return letters.map((letter) => {
         const lx = line.x + measure(inside) + opened(inside)
         inside += letter
         return piece([{ text: letter, x: lx, y: line.y }], lx, line.x + measure(inside) + opened(inside) - lx, line.y, row, word, chars++)
@@ -259,11 +295,21 @@ function paint(g: OffscreenCanvasRenderingContext2D, title: Title, runs: Piece['
   /** Cada trozo con su ancho; con `letters`, partido como se escribe, y con el trozo entero al lado. */
   const write = (draw: (text: string, x: number, y: number, wide: number, whole: { x: number; wide: number }) => void, letters = false) =>
     runs.forEach((r) => {
-      const parts = letters ? figured(g, r, cell) : [r]
+      const parts = r.shapeWord ? [r] : letters ? figured(g, r, cell) : [r]
       // Una línea justificada reparte lo que le falta entre sus espacios.
       if (r.gap) g.wordSpacing = `${parseFloat(spacing) + r.gap}px`
-      const whole = { x: r.x, wide: measure(r.text) }
-      for (const p of parts) draw(p.text, p.x, p.y, p === r ? whole.wide : measure(p.text), whole)
+      const whole = { x: r.shapeX ?? r.x, wide: r.shapeWidth ?? measure(r.text) }
+      for (const p of parts) {
+        if (p.shapeWord && p.shapeX !== undefined) {
+          const pad = Math.max(2, (p.shapeWidth ?? 0) * 0.02)
+          g.save()
+          g.beginPath()
+          g.rect(p.x - pad, p.y - 400, measure(p.text) + pad * 2, 800)
+          g.clip()
+          draw(p.shapeWord, p.shapeX, p.y, p.shapeWidth ?? measure(p.shapeWord), whole)
+          g.restore()
+        } else draw(p.text, p.x, p.y, p === r ? whole.wide : measure(p.text), whole)
+      }
       if (r.gap) g.wordSpacing = spacing
     })
   const shadow = (color: string, blur: number, offset: number) => {

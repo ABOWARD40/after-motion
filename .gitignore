@@ -40,3 +40,10 @@ src/PrimeCut.Vst/sdk/
 
 # El FFmpeg que va en el instalador: se descarga al empaquetar (tools/ffmpeg.ps1).
 tools/ffmpeg/
+
+# Firma de After Motion: nunca en el repositorio público.
+*.jks
+*.keystore
+keystore.properties
+movil/android/keystore.properties
+movil/android/app/*.jks

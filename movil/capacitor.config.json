@@ -1,8 +1,8 @@
 {
-  "appId": "app.primecutpro",
-  "appName": "Prime Cut Pro",
+  "appId": "app.aftermotion",
+  "appName": "After Motion",
   "webDir": "www",
-  "backgroundColor": "#0f0f11",
+  "backgroundColor": "#0f1115",
   "plugins": {
     "SystemBars": {
       "style": "DARK"
