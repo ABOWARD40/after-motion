@@ -1635,7 +1635,9 @@ export class Player {
   private resizeCanvas(): void {
     const size = this.scene.canvas
     if (!this.canvas) return
-    const scale = Math.min(1, 1280 / Math.max(size.width, size.height))
+    const nativeCap = Number(document.documentElement.dataset.nativePreviewCap || (document.documentElement.dataset.nativePreview === '1' ? '720' : '0'))
+    const cap = nativeCap > 0 ? nativeCap : 1280
+    const scale = Math.min(1, cap / Math.max(size.width, size.height))
     const width = Math.round(size.width * scale)
     const height = Math.round(size.height * scale)
     if (this.canvas.width === width && this.canvas.height === height) return

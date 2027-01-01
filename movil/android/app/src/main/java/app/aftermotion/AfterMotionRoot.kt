@@ -1,0 +1,150 @@
+package app.aftermotion
+
+import android.content.Context
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import java.util.Locale
+
+data class AppPrefs(val dark: Boolean, val arabic: Boolean)
+
+@Composable
+fun AfterMotionRoot(activity: MainActivity) {
+    val context = LocalContext.current
+    var prefs by remember { mutableStateOf(loadPrefs(context)) }
+    var showSplash by remember { mutableStateOf(true) }
+    var screen by remember { mutableStateOf("home") }
+    var settingsOpen by remember { mutableStateOf(false) }
+    var aboutOpen by remember { mutableStateOf(false) }
+    var snapshot by remember { mutableStateOf<SnapshotUi?>(null) }
+    var projects by remember { mutableStateOf<List<NamedItem>>(emptyList()) }
+    var templates by remember { mutableStateOf<List<NamedItem>>(emptyList()) }
+
+    LaunchedEffect(prefs) {
+        applyLocale(activity, prefs.arabic)
+    }
+
+    LaunchedEffect(activity.engineReady) {
+        if (!activity.engineReady) return@LaunchedEffect
+        activity.engine.call("setPreviewQuality", 720)
+        activity.engine.call("home") { raw ->
+            projects = parseNamedList(raw, "projects")
+            templates = parseNamedList(raw, "templates")
+        }
+        activity.listen { event ->
+            when (event.optString("type")) {
+                "state" -> parseSnapshot(event.optJSONObject("snapshot")?.toString())?.let {
+                    snapshot = it
+                    if (it.screen == "editor") screen = "editor"
+                }
+                "time" -> snapshot = snapshot?.copy(
+                    time = event.optDouble("time"),
+                    duration = event.optDouble("duration"),
+                    playing = event.optBoolean("playing"),
+                )
+            }
+        }
+    }
+
+    val direction = if (prefs.arabic) LayoutDirection.Rtl else LayoutDirection.Ltr
+    CompositionLocalProvider(LocalLayoutDirection provides direction) {
+        AfterMotionTheme(dark = prefs.dark) {
+            Surface(Modifier.fillMaxSize()) {
+                when {
+                    showSplash -> OpeningSplash(onFinished = { showSplash = false })
+                    aboutOpen -> AboutScreen(onBack = { aboutOpen = false })
+                    settingsOpen -> SettingsScreen(
+                        prefs = prefs,
+                        onChange = {
+                            prefs = it
+                            savePrefs(context, it)
+                        },
+                        onAbout = { aboutOpen = true },
+                        onBack = { settingsOpen = false },
+                    )
+                    screen == "editor" -> EditorScreen(
+                        activity = activity,
+                        snapshot = snapshot,
+                        onSnapshot = { snapshot = it },
+                        onClose = {
+                            activity.engine.call("closeProject") {
+                                screen = "home"
+                                activity.engine.call("home") { raw ->
+                                    projects = parseNamedList(raw, "projects")
+                                    templates = parseNamedList(raw, "templates")
+                                }
+                            }
+                        },
+                        onSettings = { settingsOpen = true },
+                    )
+                    else -> HomeScreen(
+                        ready = activity.engineReady,
+                        projects = projects,
+                        templates = templates,
+                        onSettings = { settingsOpen = true },
+                        onNew = {
+                            activity.engine.call("newProject", "After Motion") { raw ->
+                                parseSnapshot(raw)?.let {
+                                    snapshot = it
+                                    screen = "editor"
+                                }
+                            }
+                        },
+                        onOpenProject = { id ->
+                            activity.engine.call("openProject", id) { raw ->
+                                parseSnapshot(raw)?.let {
+                                    snapshot = it
+                                    screen = "editor"
+                                }
+                            }
+                        },
+                        onOpenTemplate = { id ->
+                            activity.engine.call("openTemplate", id) { raw ->
+                                parseSnapshot(raw)?.let {
+                                    snapshot = it
+                                    screen = "editor"
+                                }
+                            }
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun loadPrefs(context: Context): AppPrefs {
+    val store = context.getSharedPreferences("aftermotion", Context.MODE_PRIVATE)
+    return AppPrefs(
+        dark = store.getBoolean("dark", true),
+        arabic = store.getBoolean("arabic", true),
+    )
+}
+
+private fun savePrefs(context: Context, prefs: AppPrefs) {
+    context.getSharedPreferences("aftermotion", Context.MODE_PRIVATE).edit()
+        .putBoolean("dark", prefs.dark)
+        .putBoolean("arabic", prefs.arabic)
+        .apply()
+}
+
+private fun applyLocale(context: Context, arabic: Boolean) {
+    val locale = if (arabic) Locale("ar") else Locale.ENGLISH
+    Locale.setDefault(locale)
+    val config = context.resources.configuration
+    config.setLocale(locale)
+    config.setLayoutDirection(locale)
+    @Suppress("DEPRECATION")
+    context.resources.updateConfiguration(config, context.resources.displayMetrics)
+}

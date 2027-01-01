@@ -18,6 +18,9 @@ import { fitSmallScreen } from './demo'
 import { movil } from './movil'
 import './media/svg'
 import { language, loadLanguage } from './i18n/lang'
+import { nativo } from './native/flag'
+import { NativeShell } from './native/NativeShell'
+import { startNativeBridge } from './native/bridge'
 
 // Las fotos de ejemplo, listas antes de que haga falta enseñar una ficha. Sacar cuadros ya las
 // carga a su ritmo (stills.ts), así que ahí no se adelanta trabajo.
@@ -25,14 +28,15 @@ if (!/[?&](cuadros|tarea)/.test(location.search)) void loadSamples()
 
 fitSmallScreen()
 platform.language(language)
-void loadLanguage().then(() => 
+void loadLanguage().then(() =>
   createRoot(document.getElementById('root')!).render(
     // Un fallo al dibujar que nadie recogió dejaría la ventana vacía: se dice y se puede volver al proyecto.
     <LoadGuard whole resetKey="ventana" onError={(error) => platform.uiError(error.stack ?? error.message)}>
-      <App />
+      {nativo ? <NativeShell /> : <App />}
     </LoadGuard>,
   ),
 )
+if (nativo) startNativeBridge()
 startTheme(platform.theme)
 startScale(platform.zoom)
 

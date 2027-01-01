@@ -1,4 +1,4 @@
-package app.primecutpro;
+package app.aftermotion;
 
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -21,15 +21,14 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Lo que la interfaz le pide al teléfono (ver ui/src/movil.ts): guardar en la galería, compartir y la pantalla. */
+/** Lo que el motor le pide al teléfono: guardar en la galería, compartir y la pantalla. */
 @CapacitorPlugin(name = "PrimeCut")
 public class PrimeCutPlugin extends Plugin {
 
-    private static final String CARPETA = Environment.DIRECTORY_MOVIES + "/Prime Cut Pro";
+    private static final String CARPETA = Environment.DIRECTORY_MOVIES + "/After Motion";
 
     private record Archivo(Uri uri, OutputStream salida) {}
 
-    /** Los videos que se están escribiendo; la galería no los enseña hasta cerrarlos. */
     private final Map<String, Archivo> abiertos = new ConcurrentHashMap<>();
 
     private ContentResolver galeria() {
@@ -39,7 +38,7 @@ public class PrimeCutPlugin extends Plugin {
     @PluginMethod
     public void abrir(PluginCall call) {
         ContentValues datos = new ContentValues();
-        datos.put(MediaStore.Video.Media.DISPLAY_NAME, call.getString("nombre", "Prime Cut Pro") + ".mp4");
+        datos.put(MediaStore.Video.Media.DISPLAY_NAME, call.getString("nombre", "After Motion") + ".mp4");
         datos.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
         datos.put(MediaStore.Video.Media.RELATIVE_PATH, CARPETA);
         datos.put(MediaStore.Video.Media.IS_PENDING, 1);
@@ -113,7 +112,6 @@ public class PrimeCutPlugin extends Plugin {
     @PluginMethod
     public void compartir(PluginCall call) {
         String uri = call.getString("uri", "");
-        // Solo lo de la galería: nada de otras direcciones.
         if (!uri.startsWith("content://media/")) {
             call.reject("Ese video no está en la galería.");
             return;
@@ -136,10 +134,9 @@ public class PrimeCutPlugin extends Plugin {
         });
     }
 
-    /** El color que se ve detrás de las barras del teléfono. */
     @PluginMethod
     public void fondo(PluginCall call) {
-        int color = Color.parseColor(call.getString("color", "#0f0f11"));
+        int color = Color.parseColor(call.getString("color", "#0f1115"));
         getActivity().runOnUiThread(() -> {
             getActivity().getWindow().getDecorView().setBackgroundColor(color);
             if (getBridge().getWebView().getParent() instanceof View padre) padre.setBackgroundColor(color);

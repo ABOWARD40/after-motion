@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">After Motion</string>
+    <string name="title_activity_main">After Motion</string>
+    <string name="close">إغلاق</string>
+    <string name="export">تصدير</string>
+    <string name="play">تشغيل</string>
+    <string name="pause">إيقاف</string>
+    <string name="undo">تراجع</string>
+    <string name="redo">إعادة</string>
+    <string name="split">تقسيم</string>
+    <string name="volume">الصوت</string>
+    <string name="speed">السرعة</string>
+    <string name="effects">تأثيرات</string>
+    <string name="delete">حذف</string>
+    <string name="add">إضافة</string>
+    <string name="text">نص</string>
+    <string name="media">وسائط</string>
+    <string name="audio">صوت</string>
+    <string name="settings">الإعدادات</string>
+    <string name="about">حول</string>
+    <string name="theme">المظهر</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_light">فاتح</string>
+    <string name="language">اللغة</string>
+    <string name="language_ar">العربية</string>
+    <string name="language_en">English</string>
+    <string name="projects">المشاريع</string>
+    <string name="templates">القوالب</string>
+    <string name="new_project">مشروع جديد</string>
+    <string name="empty_projects">لا توجد مشاريع بعد</string>
+    <string name="edit_text">تعديل النص</string>
+    <string name="done">تم</string>
+    <string name="exporting">جارٍ التصدير…</string>
+    <string name="exported">حُفظ في المعرض</string>
+    <string name="export_failed">فشل التصدير</string>
+    <string name="about_body">After Motion محرر شخصي عربي أولاً مبني على Prime Cut Pro (رخصة MIT). مراجع شكل الخط الزمني من ملفات Figma كاتجاه بصري.</string>
+    <string name="license_mit">Prime Cut Pro مرخّص برخصة MIT. هذا التطبيق يحتفظ بالرخصة وينسب المشروع الأصلي.</string>
+    <string name="engine_loading">جارٍ تحميل المحرر…</string>
+    <string name="resolution">الدقة</string>
+</resources>
