@@ -50,7 +50,34 @@ object AddonStore {
         )
     }
 
+    fun restoreTree(context: Context): Int {
+        val tree = tree(context) ?: return 0
+        var count = 0
+        val children = android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(tree, android.provider.DocumentsContract.getTreeDocumentId(tree))
+        context.contentResolver.query(children, arrayOf(android.provider.DocumentsContract.Document.COLUMN_DOCUMENT_ID, android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { cursor ->
+            val idCol = cursor.getColumnIndexOrThrow(android.provider.DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+            val nameCol = cursor.getColumnIndexOrThrow(android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+            while (cursor.moveToNext()) {
+                val name = cursor.getString(nameCol) ?: continue
+                val uri = android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, cursor.getString(idCol))
+                val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: continue
+                File(folder(context), name).writeBytes(bytes)
+                count++
+            }
+        }
+        return count
+    }
+
+    fun needsGuide(context: Context): Boolean =
+        tree(context) == null && !context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("guided", false)
+
+    fun markGuided(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("guided", true).apply()
+    }
+
     fun restore(context: Context): Int {
+        val fromTree = restoreTree(context)
+        if (fromTree > 0) return fromTree
         var count = 0
         val projection = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME)
         val selection = "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?"

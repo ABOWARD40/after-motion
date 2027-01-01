@@ -59,6 +59,17 @@
     <string name="restore">استعادة الإضافات</string>
     <string name="drive_backup">نسخ إلى Drive</string>
     <string name="choose_folder">اختيار مجلد المستندات</string>
+    <string name="ai_settings">إعدادات الذكاء</string>
+    <string name="ai_note">مكان واحد للترجمة وأدوات الذكاء الأخرى. يبقى المفتاح مشفراً في هذا الهاتف.</string>
+    <string name="ai_base">عنوان المزوّد</string>
+    <string name="ai_model">النموذج</string>
+    <string name="ai_key">مفتاح الواجهة</string>
+    <string name="ai_saved">حُفظ. المفتاح مشفّر ولن يظهر مرة أخرى.</string>
+    <string name="restore_title">استعادة الخطوط والإضافات</string>
+    <string name="restore_body">اختر Documents/AfterMotion مرة واحدة. تعود الخطوط والإضافات المحفوظة هناك بعد إعادة التثبيت.</string>
+    <string name="later">لاحقاً</string>
+    <string name="my_templates">قوالبي</string>
+    <string name="prompt_library">مكتبة البرومبتات</string>
     <string name="search">بحث</string>
     <string name="cat_all">الكل</string>
     <string name="cat_ready">جاهزة</string>

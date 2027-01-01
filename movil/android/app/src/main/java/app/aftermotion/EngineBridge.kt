@@ -42,7 +42,7 @@ class EngineBridge(private val webView: WebView) {
     }
 
     private fun argsAreAsync(method: String): Boolean =
-        method in setOf("home", "openTemplate", "openProject", "newProject", "closeProject", "save", "exportVideo", "thumbnail", "templatePoster", "importAlight", "registerFont", "listFonts", "renameFont", "deleteFont")
+        method in setOf("home", "openTemplate", "openProject", "newProject", "closeProject", "save", "exportVideo", "thumbnail", "templatePoster", "importAlight", "registerFont", "listFonts", "renameFont", "deleteFont", "probeTemplate")
 
     private fun awaitPromise(method: String, encoded: String, done: (String?) -> Unit) {
         val token = "am_${System.nanoTime()}"
@@ -77,6 +77,31 @@ class EngineBridge(private val webView: WebView) {
     }
 
     private inner class Host {
+        @JavascriptInterface
+        fun aiSettings(): String = AiVault.settings(webView.context).toString()
+
+        @JavascriptInterface
+        fun aiSave(provider: String, model: String, key: String, base: String): String {
+            AiVault.save(webView.context, provider, model, key.ifBlank { null }, base)
+            return AiVault.settings(webView.context).toString()
+        }
+
+        @JavascriptInterface
+        fun aiTranslate(language: String, lines: String): String = try {
+            val array = org.json.JSONArray(lines)
+            val list = buildList { for (i in 0 until array.length()) add(array.getString(i)) }
+            AiVault.translate(webView.context, language, list).toString()
+        } catch (error: Exception) {
+            org.json.JSONObject().put("error", error.message ?: "AI failed").toString()
+        }
+
+        @JavascriptInterface
+        fun aiModels(): String = try {
+            AiVault.models(webView.context).toString()
+        } catch (error: Exception) {
+            org.json.JSONObject().put("error", error.message ?: "AI failed").put("modelos", org.json.JSONArray()).put("enVivo", false).toString()
+        }
+
         @JavascriptInterface
         fun onEvent(json: String) {
             main.post {

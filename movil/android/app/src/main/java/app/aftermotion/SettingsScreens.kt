@@ -31,6 +31,7 @@ fun SettingsScreen(
     onBackup: () -> Unit = {},
     onRestore: () -> Unit = {},
     onDrive: () -> Unit = {},
+    onAi: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -49,6 +50,7 @@ fun SettingsScreen(
             TextButton(onClick = { onChange(prefs.copy(arabic = true)) }) { Text(stringResource(R.string.language_ar)) }
             TextButton(onClick = { onChange(prefs.copy(arabic = false)) }) { Text(stringResource(R.string.language_en)) }
         }
+        TextButton(onClick = onAi) { Text(stringResource(R.string.ai_settings)) }
         TextButton(onClick = onFonts) { Text(stringResource(R.string.fonts)) }
         TextButton(onClick = onThmanyah) { Text(stringResource(R.string.thmanyah)) }
         TextButton(onClick = onFolder) { Text(stringResource(R.string.choose_folder)) }

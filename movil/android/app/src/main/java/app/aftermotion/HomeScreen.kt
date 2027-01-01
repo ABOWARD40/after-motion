@@ -31,6 +31,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +53,8 @@ data class HomeTemplate(
     val seconds: Double,
     val pieces: Int,
     val group: String,
+    val category: String = "",
+    val posterUrl: String = "",
 )
 
 @Composable
@@ -64,6 +70,8 @@ fun HomeScreen(
     onImportAlight: () -> Unit,
 ) {
     val posters = remember { mutableStateMapOf<String, String>() }
+    var query by remember { mutableStateOf("") }
+    val shown = templates.filter { query.isBlank() || it.name.contains(query, ignoreCase = true) || it.category.contains(query, ignoreCase = true) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
@@ -113,14 +121,18 @@ fun HomeScreen(
                 }
             }
             item(span = { GridItemSpan(2) }) {
+                OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.search)) }, modifier = Modifier.fillMaxWidth())
+            }
+            item(span = { GridItemSpan(2) }) {
                 Text(
                     stringResource(R.string.ready_templates) + " · " + templates.size,
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
-            val recreations = templates.filter { it.group == "recreations" }
-            val ready = templates.filter { it.group != "recreations" }
+            val recreations = shown.filter { it.group == "recreations" }
+            val ready = shown.filter { it.group == "ready" }
+            val mine = shown.filter { it.group == "mine" }
             if (recreations.isNotEmpty()) {
                 item(span = { GridItemSpan(2) }) {
                     Text(stringResource(R.string.cat_recreations), style = MaterialTheme.typography.titleSmall)
@@ -136,6 +148,19 @@ fun HomeScreen(
             }
             items(ready, key = { it.id }) { template ->
                 TemplateCard(template, posters, activity, onOpenTemplate)
+            }
+            if (mine.isNotEmpty()) {
+                item(span = { GridItemSpan(2) }) {
+                    Text(stringResource(R.string.my_templates) + " · " + mine.size, style = MaterialTheme.typography.titleSmall)
+                }
+                mine.groupBy { it.category }.forEach { (category, list) ->
+                    item(span = { GridItemSpan(2) }) {
+                        Text(category, style = MaterialTheme.typography.labelLarge)
+                    }
+                    items(list, key = { it.id }) { template ->
+                        TemplateCard(template, posters, activity, onOpenTemplate)
+                    }
+                }
             }
             if (projects.isNotEmpty()) {
                 item(span = { GridItemSpan(2) }) {
@@ -216,6 +241,8 @@ fun parseHomeTemplates(json: String?): List<HomeTemplate> {
                     seconds = item.optDouble("seconds"),
                     pieces = item.optInt("pieces"),
                     group = item.optString("group", "ready"),
+                    category = item.optString("category"),
+                    posterUrl = item.optString("posterUrl"),
                 ),
             )
         }

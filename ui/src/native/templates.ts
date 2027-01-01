@@ -17,7 +17,30 @@ export interface HomeTemplate {
   ratio: string
   seconds: number
   pieces: number
-  group: 'recreations' | 'ready'
+  group: 'recreations' | 'ready' | 'mine'
+  category?: string
+  posterUrl?: string
+}
+
+interface MineEntry {
+  id: string
+  name: string
+  nameEn: string
+  note: string
+  category: string
+  poster: string
+  file: string
+  ratio: string
+}
+
+let mineCatalog: Promise<MineEntry[]> | null = null
+
+function loadMine(): Promise<MineEntry[]> {
+  mineCatalog ??= fetch('mine/catalog.json').then((response) => {
+    if (!response.ok) throw new Error('No está el catálogo de tus plantillas.')
+    return response.json() as Promise<MineEntry[]>
+  })
+  return mineCatalog
 }
 
 const planOf = (id: string): MotionPlan | null => {
@@ -27,7 +50,7 @@ const planOf = (id: string): MotionPlan | null => {
 
 export async function homeTemplates(): Promise<HomeTemplate[]> {
   await loadReady()
-  return READY.map((template) => {
+  const built = READY.map((template) => {
     const plan = template.plan([])
     return {
       id: template.id,
@@ -36,15 +59,38 @@ export async function homeTemplates(): Promise<HomeTemplate[]> {
       ratio: plan.ratio,
       seconds: plan.seconds,
       pieces: plan.items.length,
-      group: /^(ig|rv)-/.test(template.id) ? 'recreations' : 'ready',
+      group: (/^(ig|rv)-/.test(template.id) ? 'recreations' : 'ready') as HomeTemplate['group'],
     }
   })
+  const mine = await loadMine().catch(() => [])
+  return [
+    ...built,
+    ...mine.map((item) => ({
+      id: item.id,
+      name: item.name,
+      note: item.category,
+      ratio: item.ratio,
+      seconds: 0,
+      pieces: 0,
+      group: 'mine' as const,
+      category: item.category,
+      posterUrl: item.poster,
+    })),
+  ]
 }
 
 export async function openTemplate(id: string): Promise<void> {
   await loadReady()
   const template = READY.find((item) => item.id === id)
-  if (!template) throw new Error('Template not found')
+  if (!template) {
+    const mine = (await loadMine()).find((item) => item.id === id)
+    if (!mine) throw new Error('Template not found')
+    const response = await fetch(mine.file)
+    if (!response.ok) throw new Error('Template not found')
+    await openTemplateFile(mine.name, await response.json())
+    useStore.setState({ screen: 'editor' })
+    return
+  }
   if (template.file) await openTemplateFile(template.name, template.file)
   else await openReady(template.name, template.plan)
   useStore.setState({ screen: 'editor' })
@@ -53,6 +99,19 @@ export async function openTemplate(id: string): Promise<void> {
 
 /** Misma pintura que la ficha de la portada original, en el segundo del cartel. */
 export async function templatePoster(id: string): Promise<string | null> {
+  const mine = (await loadMine().catch(() => [])).find((item) => item.id === id)
+  if (mine?.poster) {
+    const response = await fetch(mine.poster)
+    if (response.ok) {
+      const blob = await response.blob()
+      return await new Promise((resolve) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result))
+        reader.onerror = () => resolve(null)
+        reader.readAsDataURL(blob)
+      })
+    }
+  }
   await loadReady()
   await fontsReady
   const template = READY.find((item) => item.id === id)

@@ -42,7 +42,12 @@ class MainActivity : BridgeActivity() {
         if (uris.isNotEmpty()) importFonts(uris)
     }
     private val folderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) AddonStore.saveTree(this, uri)
+        if (uri != null) {
+            AddonStore.saveTree(this, uri)
+            AddonStore.restoreTree(this)
+            AddonStore.markGuided(this)
+            registerSavedFonts()
+        }
     }
     private val backupPicker = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri != null) writeBackup(uri)

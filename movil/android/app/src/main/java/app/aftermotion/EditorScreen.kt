@@ -228,7 +228,7 @@ fun EditorScreen(
         }
 
         if (panel != null) {
-            Column(Modifier.fillMaxWidth().height(320.dp).background(MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.fillMaxWidth().weight(1f).background(MaterialTheme.colorScheme.surface)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(panel ?: "", modifier = Modifier.weight(1f))
                     Button(onClick = { panel = null }) { Text(stringResource(R.string.done)) }

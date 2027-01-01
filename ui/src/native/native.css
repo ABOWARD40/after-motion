@@ -36,8 +36,18 @@ body,
 }
 
 .native-panel .library,
-.native-panel .panel {
+.native-panel .panel,
+.native-panel .graphics,
+.native-panel .tiles {
   height: 100%;
+  max-width: 100%;
+}
+
+.native-panel .tiles,
+.native-panel .font-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .native-preview {

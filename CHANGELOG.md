@@ -11,6 +11,8 @@ Lo nuevo de cada versión de Prime Cut Pro, de la más nueva a la más vieja. Se
 - After Motion: importa proyectos de Alight Motion, con informe de lo que no se puede convertir.
 - After Motion: letras árabes incluidas, y el خط ثمانية se baja desde su página oficial y queda guardado.
 - After Motion: en Ajustes, Letras permite añadir varias letras o un ZIP, verlas con una muestra en árabe, y cambiarles el nombre o borrarlas.
+- After Motion: Ajustes → IA reúne los proveedores compatibles con OpenAI y guarda la clave cifrada en el teléfono.
+- After Motion: tras reinstalar, pide una vez la carpeta Documents/AfterMotion y restaura letras y complementos.
 - Conector para Claude: pide un video y descarga el proyecto listo para abrir, sin instalar nada en tu IA.
 - Prime Cut Pro para Android, en pruebas: crea, anima y exporta tus videos desde el teléfono.
 - Las mascotas con gafas, antifaz o parche miran a los lados sin que los ojos se salgan.

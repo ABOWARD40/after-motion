@@ -375,6 +375,25 @@ webview?.addEventListener('message', ({ data }) => {
   }
 })
 
+interface PhoneAi {
+  settings: () => AgentSettings
+  save: (provider: string, model: string, key: string, base: string) => AgentSettings
+  models: () => { modelos: unknown[]; enVivo: boolean; error?: string }
+  translate: (language: string, lines: string[]) => { lineas?: string[]; error?: string }
+}
+
+/** En el teléfono la IA la atiende Android: la clave no sale del Keystore hacia la pantalla. */
+function phoneAi(): PhoneAi | null {
+  const host = (globalThis as { AfterMotionNative?: { aiSettings?: () => string; aiSave?: (a: string, b: string, c: string, d: string) => string; aiModels?: () => string; aiTranslate?: (a: string, b: string) => string } }).AfterMotionNative
+  if (!host?.aiSettings || !host.aiSave || !host.aiModels || !host.aiTranslate) return null
+  return {
+    settings: () => JSON.parse(host.aiSettings!()) as AgentSettings,
+    save: (provider, model, key, base) => JSON.parse(host.aiSave!(provider, model, key, base)) as AgentSettings,
+    models: () => JSON.parse(host.aiModels!()) as { modelos: unknown[]; enVivo: boolean; error?: string },
+    translate: (language, lines) => JSON.parse(host.aiTranslate!(language, JSON.stringify(lines))) as { lineas?: string[]; error?: string },
+  }
+}
+
 export function call<T>(type: string, payload: object = {}): Promise<T> {
   if (!webview) return Promise.reject(new Error('Esto solo funciona en la aplicación, no en el navegador de vista previa.'))
   const id = ++counter
@@ -471,14 +490,22 @@ export const platform = {
   /** Servida al navegador: una orden de window.primecut, que la aplicación atiende como las de su canal para IA. */
   aiOrder: (order: AiOrder) => call<unknown>('aiOrder', { order }),
   /** La pantalla «Agente»: el modelo y su clave, elegir material, lanzar, hablarle y pararlo. */
-  agentSettings: () => (webview ? call<AgentSettings>('agentSettings') : Promise.resolve(null)),
+  agentSettings: () => (webview ? call<AgentSettings>('agentSettings') : Promise.resolve(phoneAi()?.settings() ?? null)),
   /** Sin `clave` se queda la guardada; vacía, se borra. Se guarda cifrada en el equipo. */
   agentSaveSettings: (proveedor: string, modelo: string, clave?: string, nombre?: string) =>
-    call<AgentSettings>('agentSaveSettings', { proveedor, modelo, ...(clave !== undefined ? { clave } : {}), ...(nombre ? { nombre } : {}) }),
+    webview
+      ? call<AgentSettings>('agentSaveSettings', { proveedor, modelo, ...(clave !== undefined ? { clave } : {}), ...(nombre ? { nombre } : {}) })
+      : Promise.resolve(phoneAi()?.save(proveedor, modelo, clave ?? '', '') ?? null),
   /** Los modelos del proveedor para la clave pegada (o la guardada); llega de fuera: se lee con leerListaModelos. */
-  agentModels: (proveedor: string, clave?: string) => call<unknown>('agentModels', { proveedor, ...(clave ? { clave } : {}) }),
+  agentModels: (proveedor: string, clave?: string) => (webview ? call<unknown>('agentModels', { proveedor, ...(clave ? { clave } : {}) }) : Promise.resolve(phoneAi()?.models() ?? { modelos: [], enVivo: false })),
   /** Traduce unas frases con el modelo elegido en «Agentes»; llega de fuera: `{ lineas }`, por leer. */
-  agentTranslate: (idioma: string, lineas: string[]) => call<unknown>('agentTranslate', { idioma, lineas }),
+  agentTranslate: (idioma: string, lineas: string[]) => {
+    if (webview) return call<unknown>('agentTranslate', { idioma, lineas })
+    const made = phoneAi()?.translate(idioma, lineas)
+    if (!made) return Promise.reject(new Error('Configura la IA en Ajustes.'))
+    if (made.error) return Promise.reject(new Error(made.error))
+    return Promise.resolve(made)
+  },
   agentPick: (kind: 'referencia' | 'material') => (webview ? call<string[]>('agentPick', { kind }) : Promise.resolve<string[]>([])),
   /** Las rutas de los archivos soltados sobre la pantalla «Agente» (no se importan al editor). */
   agentDrop: (files: ArrayLike<File>) => (webview ? callWithFiles<string[]>('agentDrop', files) : Promise.resolve<string[]>([])),

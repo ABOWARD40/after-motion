@@ -39,6 +39,8 @@ fun AfterMotionRoot(activity: MainActivity) {
     var settingsOpen by remember { mutableStateOf(false) }
     var aboutOpen by remember { mutableStateOf(false) }
     var fontsOpen by remember { mutableStateOf(false) }
+    var aiOpen by remember { mutableStateOf(false) }
+    var restoreGuide by remember { mutableStateOf(AddonStore.needsGuide(activity)) }
     var snapshot by remember { mutableStateOf<SnapshotUi?>(null) }
     var projects by remember { mutableStateOf<List<NamedItem>>(emptyList()) }
     var templates by remember { mutableStateOf<List<HomeTemplate>>(emptyList()) }
@@ -77,10 +79,33 @@ fun AfterMotionRoot(activity: MainActivity) {
     CompositionLocalProvider(LocalLayoutDirection provides direction) {
         AfterMotionTheme(dark = prefs.dark) {
             Surface(Modifier.fillMaxSize()) {
+                if (restoreGuide) {
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = {
+                            AddonStore.markGuided(activity)
+                            restoreGuide = false
+                        },
+                        title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.restore_title)) },
+                        text = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.restore_body)) },
+                        confirmButton = {
+                            androidx.compose.material3.TextButton(onClick = {
+                                restoreGuide = false
+                                activity.chooseAddonFolder()
+                            }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.choose_folder)) }
+                        },
+                        dismissButton = {
+                            androidx.compose.material3.TextButton(onClick = {
+                                AddonStore.markGuided(activity)
+                                restoreGuide = false
+                            }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.later)) }
+                        },
+                    )
+                }
                 when {
                     showSplash -> OpeningSplash(onFinished = { showSplash = false })
                     aboutOpen -> AboutScreen(onBack = { aboutOpen = false })
                     fontsOpen -> FontsScreen(activity = activity, onBack = { fontsOpen = false })
+                    aiOpen -> AiSettingsScreen(onBack = { aiOpen = false })
                     settingsOpen -> SettingsScreen(
                         prefs = prefs,
                         onChange = {
@@ -95,6 +120,7 @@ fun AfterMotionRoot(activity: MainActivity) {
                         onBackup = { activity.backupAddons(false) },
                         onRestore = { activity.restoreAddons() },
                         onDrive = { activity.backupAddons(true) },
+                        onAi = { aiOpen = true },
                     )
                     screen == "editor" -> EditorScreen(
                         activity = activity,

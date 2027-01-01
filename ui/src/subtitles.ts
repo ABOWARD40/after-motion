@@ -94,7 +94,7 @@ export async function translateSubtitles(language: string, look: Partial<Caption
   const phrases = subtitlePhrases()
   if (!phrases.length) return notify('No hay subtítulos que traducir.')
   const settings = await platform.agentSettings().catch(() => null)
-  if (!settings) return notify('Traducir funciona en la aplicación de Windows. Aquí puedes guardar el .srt e importarlo traducido.')
+  if (!settings) return notify('Configura la IA en Ajustes para traducir. Sin red, puedes guardar el .srt e importarlo traducido.')
   const chosen = settings.proveedores.find((p) => p.id === settings.proveedor)
   if (!settings.available || !chosen || !(chosen.guardada || chosen.entorno))
     return notify('Para traducir, conecta una IA: elige el modelo y pega su clave.', {

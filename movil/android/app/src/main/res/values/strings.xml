@@ -62,6 +62,17 @@
     <string name="restore">Restore add-ons</string>
     <string name="drive_backup">Back up to Drive</string>
     <string name="choose_folder">Choose Documents folder</string>
+    <string name="ai_settings">AI settings</string>
+    <string name="ai_note">One place for translation and the other AI tools. The key stays encrypted on this phone.</string>
+    <string name="ai_base">Provider address</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_key">API key</string>
+    <string name="ai_saved">Saved. The key is encrypted and will not be shown again.</string>
+    <string name="restore_title">Restore fonts and add-ons</string>
+    <string name="restore_body">Choose Documents/AfterMotion once. Fonts and add-ons saved there come back after reinstall.</string>
+    <string name="later">Later</string>
+    <string name="my_templates">My templates</string>
+    <string name="prompt_library">Prompt library</string>
     <string name="search">Search</string>
     <string name="cat_all">All</string>
     <string name="cat_ready">Ready</string>

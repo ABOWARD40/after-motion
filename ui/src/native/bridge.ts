@@ -290,6 +290,14 @@ const api = {
   snapshot,
   openTemplate,
   templatePoster,
+  probeTemplate: async (id: string) => {
+    await openCatalogTemplate(id)
+    await player.play()
+    player.pause()
+    const canvas = document.querySelector('canvas')
+    const frame = canvas?.toDataURL('image/jpeg', 0.4) ?? ''
+    return { ok: frame.length > 100, frame: frame.length, tracks: snapshot().tracks.length }
+  },
   openPanel: (section: string) => {
     useStore.setState({ section: section as State['section'] })
     setNativePanel(section)

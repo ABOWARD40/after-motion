@@ -88,8 +88,8 @@ const evaluate = async (expression) => {
 }
 
 const home = await evaluate('window.AfterMotion.home()')
-if (home?.templates?.length !== 59) throw new Error(`Expected 59 home templates, got ${home?.templates?.length}`)
-const ids = home.templates.slice(0, 3).map((item) => item.id)
+if (home?.templates?.length !== 307) throw new Error(`Expected 307 home templates, got ${home?.templates?.length}`)
+const ids = home.templates.filter((item) => item.group !== 'mine').map((item) => item.id)
 for (const id of ids) {
   const snap = await evaluate(`window.AfterMotion.openTemplate(${JSON.stringify(id)})`)
   if (!snap?.tracks) throw new Error(`Template ${id} did not open`)
@@ -99,16 +99,21 @@ for (const id of ids) {
   const text = snap.tracks.flatMap((track) => track.clips).find((clip) => clip.kind === 'text')
   if (text) await evaluate(`window.AfterMotion.updateText(${text.id}, "After Motion")`)
 }
-await evaluate('window.AfterMotion.newProject("Export check")')
-await evaluate('window.AfterMotion.addText()')
-const exported = await evaluate('window.AfterMotion.exportVideo(240)')
+const exportIds = ids.slice(0, 3)
+const exports = []
+for (const id of exportIds) {
+  await evaluate(`window.AfterMotion.openTemplate(${JSON.stringify(id)})`)
+  await evaluate('window.AfterMotion.addText()')
+  exports.push(await evaluate('window.AfterMotion.exportVideo(240)'))
+  await wait(800)
+}
 await wait(1500)
 const files = (await import('node:fs')).readdirSync(downloads).filter((name) => name.endsWith('.mp4'))
 if (!files.length) throw new Error('Export did not produce a video file')
 const video = `${downloads}/${files[0]}`
 const size = (await import('node:fs')).statSync(video).size
 if (size < 1000) throw new Error(`Export file is too small: ${size}`)
-console.log(JSON.stringify({ templates: home.templates.length, opened: ids, exported, video, size }))
+console.log(JSON.stringify({ templates: home.templates.length, opened: ids.length, exports: exports.length, video, size }))
 socket.close()
 chrome.kill()
 server.close()

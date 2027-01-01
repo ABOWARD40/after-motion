@@ -12,9 +12,16 @@ Upstream Prime Cut 1.10 added Spaces: a home board of projects and folders, team
 
 ## Android and Windows
 
-The desktop app talks to Drive through the Windows host (`MainWindow.Cloud.cs` and `ui/src/nubeApi.ts`). The current Android wrapper does not include that Google sign-in host. Projects on the phone stay in the app's own storage (`ui/src/movilDatos.ts`).
+The desktop app talks to Drive through the Windows host (`MainWindow.Cloud.cs` and `ui/src/nubeApi.ts`). That host reads a Google OAuth client from a file that is not in the public source (`google-cliente.json`: client id and secret).
 
-So Spaces can sync a project between two Windows copies that share the same Drive folder. It cannot yet sync Android and Windows until the phone gets the same Google Drive host, or the project file is copied by hand.
+The phone cannot finish Google sign-in without the same client, plus:
+
+1. An Android OAuth client in Google Cloud for package `app.aftermotion`, with the SHA-1 of the release keystore.
+2. The Drive API enabled.
+3. Scope `https://www.googleapis.com/auth/drive.file`.
+4. Google verification before the consent screen can be used by people outside the test users. That review is a Google Cloud blocker, not something the app can skip.
+
+Until those exist, Spaces and client review stay unavailable on the phone, and projects stay in the app storage. A ZIP backup can still be saved to Drive through the system file picker.
 
 Phase 1 does not add a new account system. The original Spaces code stays in the engine for a later native screen.
 
