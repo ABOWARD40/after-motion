@@ -9517,5 +9517,6 @@
 "URL base": "Base URL",
 "Modelo": "Model",
 "TTF, OTF o un ZIP. También puedes abrir el archivo con After Motion.": "TTF, OTF or a ZIP. You can also open the file with After Motion.",
-"Las letras quedan en Documentos/AfterMotion y siguen ahí si reinstalas la aplicación.": "Fonts stay in Documents/AfterMotion and remain after you reinstall the app."
+"Las letras quedan en Documentos/AfterMotion y siguen ahí si reinstalas la aplicación.": "Fonts stay in Documents/AfterMotion and remain after you reinstall the app.",
+"After Motion": "After Motion"
 }

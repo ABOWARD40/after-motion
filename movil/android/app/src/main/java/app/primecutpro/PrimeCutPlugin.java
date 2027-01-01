@@ -152,4 +152,67 @@ public class PrimeCutPlugin extends Plugin {
         getActivity().moveTaskToBack(true);
         call.resolve();
     }
+
+    private static final String LETRAS = Environment.DIRECTORY_DOCUMENTS + "/AfterMotion";
+
+    /** Guarda la letra en Documentos/AfterMotion: esa carpeta sigue ahí si se reinstala la app. */
+    @PluginMethod
+    public void guardarLetra(PluginCall call) {
+        String nombre = call.getString("nombre", "letra.ttf");
+        String data = call.getString("data", "");
+        try {
+            ContentValues datos = new ContentValues();
+            datos.put(MediaStore.MediaColumns.DISPLAY_NAME, nombre);
+            datos.put(MediaStore.MediaColumns.MIME_TYPE, "font/ttf");
+            datos.put(MediaStore.MediaColumns.RELATIVE_PATH, LETRAS);
+            Uri uri = galeria().insert(MediaStore.Files.getContentUri("external"), datos);
+            if (uri == null) {
+                call.reject("No se pudo guardar la letra en Documentos/AfterMotion.");
+                return;
+            }
+            try (OutputStream salida = galeria().openOutputStream(uri)) {
+                if (salida == null) throw new IOException("sin salida");
+                salida.write(Base64.decode(data, Base64.DEFAULT));
+            }
+            JSObject hecho = new JSObject();
+            hecho.put("uri", uri.toString());
+            call.resolve(hecho);
+        } catch (Exception e) {
+            call.reject(e.getMessage() == null ? "No se pudo guardar la letra." : e.getMessage());
+        }
+    }
+
+    /** Las letras que ya están en Documentos/AfterMotion, también después de reinstalar. */
+    @PluginMethod
+    public void listarLetras(PluginCall call) {
+        com.getcapacitor.JSArray lista = new com.getcapacitor.JSArray();
+        String[] columnas = { MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME };
+        String donde = MediaStore.MediaColumns.RELATIVE_PATH + "=? OR " + MediaStore.MediaColumns.RELATIVE_PATH + "=?";
+        String[] args = { LETRAS, LETRAS + "/" };
+        try (android.database.Cursor cursor = galeria().query(MediaStore.Files.getContentUri("external"), columnas, donde, args, null)) {
+            if (cursor != null) {
+                while (cursor.moveToNext()) {
+                    long id = cursor.getLong(0);
+                    String nombre = cursor.getString(1);
+                    if (nombre == null || !(nombre.endsWith(".ttf") || nombre.endsWith(".otf"))) continue;
+                    Uri uri = Uri.withAppendedPath(MediaStore.Files.getContentUri("external"), String.valueOf(id));
+                    try (java.io.InputStream in = galeria().openInputStream(uri)) {
+                        if (in == null) continue;
+                        byte[] bytes = in.readAllBytes();
+                        JSObject una = new JSObject();
+                        una.put("nombre", nombre);
+                        una.put("data", Base64.encodeToString(bytes, Base64.NO_WRAP));
+                        lista.put(una);
+                    } catch (Exception e) {
+                        // Una letra que ya no se puede leer no impide recuperar las demás.
+                    }
+                }
+            }
+            JSObject hecho = new JSObject();
+            hecho.put("letras", lista);
+            call.resolve(hecho);
+        } catch (Exception e) {
+            call.reject(e.getMessage() == null ? "No se pudieron leer las letras." : e.getMessage());
+        }
+    }
 }

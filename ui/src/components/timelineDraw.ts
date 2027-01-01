@@ -42,8 +42,11 @@ export const GAP = 3
  * Dónde queda cada pista. Siempre hay una libre por encima y por debajo de las
  * usadas: arrastrar algo ahí crea la pista.
  */
-export function layout(items: Item[]) {  const above = Math.min(MAX_LANES, Math.max(0, ...items.map((i) => i.lane)) + 1)
-  const below = Math.min(MAX_LANES, Math.max(1, ...items.map((i) => -i.lane)) + 1)
+export function layout(items: Item[]) {
+  // En el teléfono no se dejan pistas vacías: solo las que tienen algo.
+  const extra = phone ? 0 : 1
+  const above = Math.min(MAX_LANES, Math.max(0, 0, ...items.map((i) => i.lane)) + extra)
+  const below = Math.min(MAX_LANES, Math.max(phone ? 0 : 1, 0, ...items.map((i) => -i.lane)) + extra)
   const main = RULER + PAD + above * (OVER + GAP)
   const top = (lane: number) =>
     lane > 0 ? main - lane * (OVER + GAP) : main + MAIN + GAP + (-lane - 1) * (SOUND + GAP)
@@ -135,6 +138,9 @@ export function drawTimeline(
   overlays?: (ink: CanvasInk) => void,
 ): void {
   const width = view.width
+  // El timeline se lee de izquierda a derecha aunque la interfaz esté en árabe: si no, los nombres se salen.
+  g.direction = 'ltr'
+  g.textAlign = 'left'
   const ink = canvasColors(dark)
   const { tracks } = scene
   /** Dónde manda cada cámara encendida (ver cameras.ts): se calcula al dibujar. */
@@ -341,8 +347,14 @@ export function drawTimeline(
       g.fillStyle = colors.sheen
       g.fillRect(left, top, w, size)
     }
+    if (phone && w > 16) {
+      g.fillStyle = 'rgb(255 255 255 / 0.9)'
+      g.font = '700 11px sans-serif'
+      const mark = clip.title ? 'T' : clip.mediaId === ADJUSTMENT ? 'A' : scene.media(clip.mediaId)?.info.audioOnly ? '♪' : '▶'
+      g.fillText(mark, left + 8, top + size / 2 + 4)
+    }
     paint()
-    if (w > 40) {
+    if (w > 40 && !phone) {
       const info = scene.media(clip.mediaId)?.info
       const layer = clip.mediaId === ADJUSTMENT
       const applied = [
@@ -405,8 +417,12 @@ export function drawTimeline(
     if (selected) {
       g.lineWidth = 2
       g.strokeStyle = '#ffd60a'
-      g.strokeRect(left + 1, top + 1, Math.max(1, w - 2), size - 2)
-    } else {
+      if (phone) {
+        g.beginPath()
+        g.roundRect(left + 2, top + 2, Math.max(1, w - 4), Math.max(1, size - 4), 8)
+        g.stroke()
+      } else g.strokeRect(left + 1, top + 1, Math.max(1, w - 2), size - 2)
+    } else if (!phone) {
       // El borde derecho marca el corte con el siguiente.
       g.fillStyle = 'rgb(0 0 0 / 0.6)'
       g.fillRect(left + w - 1, top, 1, size)
@@ -565,10 +581,15 @@ export function drawTimeline(
     g.globalAlpha = item.hidden || tracks[item.lane]?.hidden ? 0.35 : 1
     box(item, left, right, top, size, colors, selected.has(item.id), () => {
       if (item.title && phone) {
-        g.fillStyle = '#f4f4f6'
-        g.font = `600 12px ${LETRA_INTERFAZ}`
+        g.fillStyle = '#ffffff'
+        g.font = `700 13px ${LETRA_INTERFAZ}`
+        g.textBaseline = 'middle'
         const words = (item.title.text || item.name || '').replace(/\s+/g, ' ')
-        g.fillText(words.length > 42 ? `${words.slice(0, 41)}…` : words, Math.max(left, GUTTER) + 8, top + size / 2)
+        const room = Math.max(8, right - Math.max(left, GUTTER) - 28)
+        let shown = words
+        while (shown.length > 1 && g.measureText(shown).width > room) shown = shown.slice(0, -1)
+        g.fillText(shown === words ? words : `${shown}…`, Math.max(left, GUTTER) + 22, top + size / 2)
+        g.textBaseline = 'alphabetic'
       } else if (item.title) drawnstrip(item.title, left, right, top, size)
       else if (video) filmstrip(media, item, left, right, top, size)
       else {
@@ -669,14 +690,18 @@ export function drawTimeline(
     g.fillStyle = color
     g.fillRect(8, top + size / 2 - 7, 3, 14)
     g.fillStyle = ink.label
-    g.fillText(text, 18, top + size / 2)
+    g.font = `600 10px ${LETRA_INTERFAZ}`
+    let shown = text
+    const room = GUTTER - 26
+    while (shown.length > 1 && g.measureText(shown).width > room) shown = shown.slice(0, -1)
+    g.fillText(shown === text ? text : `${shown}…`, 18, top + size / 2)
   }
   // La principal lleva el degradado de la marca, salvo que tenga su color.
   const nombreDe = (lane: number, fallback: string) => {
     if (!phone || tracks[lane]?.name) return fallback
     const pieza = lane === 0 ? list.find((c) => !isGap(c) && !isBase(c)) : connected.find((i) => i.lane === lane)
     const texto = pieza?.title?.text?.replace(/\s+/g, ' ').trim() || pieza?.name || scene.media(pieza?.mediaId ?? '')?.info.name
-    return texto ? texto.slice(0, 18) : fallback
+    return texto || fallback
   }
   label(nombreDe(0, tracks[0]?.name ?? tr(namedTrack(tracks, 0))), tagColor(tracks[0]?.color) ?? holoPaint(g, dark, 0, rows.main + MAIN / 2 - 7, 0, rows.main + MAIN / 2 + 7), rows.main, MAIN)
   for (const lane of rows.lanes) {

@@ -735,3 +735,39 @@ export const platform = {
 
 // En la app del teléfono los proyectos y sus archivos los guarda ella misma.
 if (movil) Object.assign(platform, datosMovil)
+if (movil) {
+  platform.speechModel = async () => ({ ready: true, name: 'After Motion', megabytes: 0 })
+  platform.voices = async () => [{ name: 'After Motion', language: 'ar' }]
+  platform.agentSettings = async () => {
+    const { leerProveedores } = await import('./proveedores')
+    const list = await leerProveedores()
+    const chosen = list.find((p) => p.conectado)
+    return {
+      available: true,
+      proveedor: chosen?.id ?? '',
+      modelo: chosen?.modelo ?? '',
+      proveedores: list.map((p) => ({ id: p.id, nombre: p.nombre, variable: '', guardada: Boolean(p.clave), entorno: false })),
+    }
+  }
+  platform.agentTranslate = async (idioma, lineas) => {
+    const { traducirLineas } = await import('./iaTelefono')
+    return { lineas: await traducirLineas(idioma, lineas) }
+  }
+  platform.speak = async (text) => {
+    const { hablar } = await import('./iaTelefono')
+    const data = await hablar(text)
+    if (!data) throw new Error('Conecta un proveedor de IA para crear la voz.')
+    const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
+    return guardarMedio(new File([bytes], 'voz.wav', { type: 'audio/wav' }))
+  }
+  platform.transcribe = async (_sound, language) => {
+    const { hayProveedor, transcribirWav, wavDeArchivo } = await import('./iaTelefono')
+    if (!(await hayProveedor())) throw new Error('Conecta un proveedor de IA para escribir los subtítulos.')
+    const { useStore } = await import('./store')
+    const state = useStore.getState()
+    const clip = state.clips.find((c) => state.media[c.mediaId]?.info.file)
+    const file = clip ? state.media[clip.mediaId]?.info.file : undefined
+    if (!file) throw new Error('No hay sonido que transcribir.')
+    return transcribirWav(await wavDeArchivo(file), language)
+  }
+}

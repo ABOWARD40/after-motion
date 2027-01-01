@@ -24,6 +24,7 @@ import { language, loadLanguage } from './i18n/lang'
 if (!/[?&](cuadros|tarea)/.test(location.search)) void loadSamples()
 
 fitSmallScreen()
+if (movil) void import('./letrasTelefono').then((m) => m.restaurarLetras()).catch((e: unknown) => console.warn('letras', e))
 platform.language(language)
 void loadLanguage().then(() => 
   createRoot(document.getElementById('root')!).render(

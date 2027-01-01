@@ -125,6 +125,12 @@ html.phone .timeline-box > .timeline-scroll {
 }
 
 /* Con el dedo: arriba y abajo recorre las pistas; a los lados mueve el cabezal y los clips. */
+html.phone .timeline,
+html.phone .timeline-box,
+html.phone .timeline canvas {
+  direction: ltr;
+}
+
 html.phone .timeline canvas {
   touch-action: none;
 }
