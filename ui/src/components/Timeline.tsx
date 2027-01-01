@@ -63,6 +63,7 @@ export function Timeline() {
   const ref = useRef<HTMLCanvasElement>(null)
   const head = useRef<HTMLDivElement>(null)
   const [menu, setMenu] = useState<MenuAt | null>(null)
+  const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null)
   const closeMenu = useCallback(() => setMenu(null), [])
   const height = useStore((s) => layout(s.items).height)
   /** Alto elegido con el borde; el contenido que no quepa se desplaza. */
@@ -370,7 +371,18 @@ export function Timeline() {
     /** ¿Está el puntero sobre la línea roja? */
     const onHead = (x: number) => Math.abs(x - view.x(player.time)) <= HEAD_GRAB
 
+    let hold: number | null = null
     const down = (e: PointerEvent) => {
+      if (hold !== null) window.clearTimeout(hold)
+      hold = null
+      setTip(null)
+      if (phone && e.pointerType !== 'mouse') {
+        const pressed = hit(e.offsetX, e.offsetY)
+        const full = pressed?.clip.title?.text || pressed?.clip.name || ''
+        if (full) {
+          hold = window.setTimeout(() => setTip({ x: e.clientX, y: e.clientY, text: full.replace(/\s+/g, ' ') }), 450)
+        }
+      }
       // En el segundo 0 la línea está pegada a la columna de la izquierda: medio asidero cae encima.
       if (e.button !== 0 || (e.offsetX < GUTTER && !onHead(e.offsetX))) return
       const marker = markerAt(e)
@@ -476,6 +488,10 @@ export function Timeline() {
     }
 
     const moveTo = (e: PointerEvent) => {
+      if (hold !== null && drag) {
+        window.clearTimeout(hold)
+        hold = null
+      }
       if (!drag) {
         const cutting = useStore.getState().tool === 'blade'
         const under = hit(e.offsetX, e.offsetY)
@@ -595,6 +611,9 @@ export function Timeline() {
     }
 
     const up = (e: PointerEvent) => {
+      if (hold !== null) window.clearTimeout(hold)
+      hold = null
+      setTip(null)
       const finished = drag
       drag = null
       canvas.style.cursor = 'default'
@@ -804,6 +823,11 @@ export function Timeline() {
       <canvas id="timeline-canvas" ref={ref} style={{ height }} aria-label="Timeline. Usa el teclado para moverte y cortar." />
       <EditorTrackButtons />
       {menu && <TimelineMenu key={`${menu.x}-${menu.y}`} at={menu} close={closeMenu} />}
+      {tip && (
+        <div className="timeline-tip" style={{ left: tip.x, top: tip.y }} role="tooltip">
+          {tip.text}
+        </div>
+      )}
       <div ref={head} className="playhead" style={{ height }} />
     </div>
     {!movil && <TimelineScroll />}

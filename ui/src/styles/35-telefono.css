@@ -135,6 +135,19 @@ html.phone .timeline canvas {
   touch-action: none;
 }
 
+.timeline-tip {
+  position: fixed;
+  z-index: 80;
+  max-width: 80vw;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #1c1f27;
+  color: #fff;
+  font-size: 14px;
+  pointer-events: none;
+  transform: translate(-10%, -120%);
+}
+
 html.phone .timeline {
   overflow: auto;
   scrollbar-width: none;

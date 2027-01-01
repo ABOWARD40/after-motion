@@ -585,10 +585,11 @@ export function drawTimeline(
         g.font = `700 13px ${LETRA_INTERFAZ}`
         g.textBaseline = 'middle'
         const words = (item.title.text || item.name || '').replace(/\s+/g, ' ')
-        const room = Math.max(8, right - Math.max(left, GUTTER) - 28)
+        const room = Math.max(0, Math.min(right, view.width) - Math.max(left, GUTTER) - 28)
         let shown = words
-        while (shown.length > 1 && g.measureText(shown).width > room) shown = shown.slice(0, -1)
-        g.fillText(shown === words ? words : `${shown}…`, Math.max(left, GUTTER) + 22, top + size / 2)
+        if (room < 18) shown = ''
+        else while (shown.length > 1 && g.measureText(shown + (shown === words ? '' : '…')).width > room) shown = shown.slice(0, -1)
+        if (shown) g.fillText(shown === words ? words : `${shown}…`, Math.max(left, GUTTER) + 22, top + size / 2)
         g.textBaseline = 'alphabetic'
       } else if (item.title) drawnstrip(item.title, left, right, top, size)
       else if (video) filmstrip(media, item, left, right, top, size)

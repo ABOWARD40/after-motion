@@ -3,7 +3,7 @@
  * pero el guion de origen los ignora (devuelve el valor por defecto). Aquí se leen esos controles
  * y, al pintar, se sustituye esa función vacía por otra que usa lo guardado en el inspector.
  */
-import type { AjusteDeclarado, AjustesGuardados, ValorAjuste } from './ownpiece-types.ts'
+import type { AjusteDeclarado, ValorAjuste } from './ownpiece-types.ts'
 import { sanearAjustes } from './ownpiece-adjust.ts'
 
 const LLAMADA = /\b(ajusteTexto|ajusteColor|ajusteSiNo|ajuste)\(\s*(['"])(.*?)\2\s*,\s*([^,\n)]+)(?:\s*,\s*([^,\n)]+))?(?:\s*,\s*([^,\n)]+))?(?:\s*,\s*([^)\n]+))?\)/g
