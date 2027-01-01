@@ -1,9 +1,10 @@
 /** Zoom y desplazamiento del timeline, compartidos entre el dibujo y el teclado. */
+import { movil } from './movil'
 import { duration } from './model/timeline'
 import { player, useStore } from './store'
 
 /** Columna fija con el nombre y los botones de cada pista. */
-export const GUTTER = 138
+export const GUTTER = movil ? 72 : 138
 const LEFT = GUTTER + 8
 const RIGHT = 12
 const PADDING = LEFT + RIGHT
@@ -72,6 +73,8 @@ class TimelineView {
   }
 
   get scale(): number {
+    // En el teléfono el tamaño es fijo: no hay zoom.
+    if (movil) return 56
     if (this.chosen !== null) return this.chosen
     const total = this.total
     const opening = Math.min(MAX_SCALE, this.room / Math.max(total * ROOM, OPENING_SECONDS))
@@ -112,6 +115,7 @@ class TimelineView {
 
   /** `anchor` es el punto de pantalla que no se mueve; por defecto, el cursor de reproducción. */
   zoom(factor: number, anchor = this.x(player.time)): void {
+    if (movil) return
     const x = anchor >= 0 && anchor <= this.width ? anchor : this.width / 2
     const time = this.scroll + (x - LEFT) / this.scale
     const next = Math.max(this.minScale, Math.min(MAX_SCALE, this.scale * factor))

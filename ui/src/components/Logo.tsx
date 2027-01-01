@@ -57,7 +57,7 @@ export function Marca({ size = 22 }: { size?: number }) {
     <span className="marca">
       <Logo size={size} />
       <span className="marca-texto">
-        PrimeCut <EtiquetaPro />
+        After Motion
       </span>
     </span>
   )

@@ -126,7 +126,41 @@ html.phone .timeline-box > .timeline-scroll {
 
 /* Con el dedo: arriba y abajo recorre las pistas; a los lados mueve el cabezal y los clips. */
 html.phone .timeline canvas {
-  touch-action: pan-y;
+  touch-action: none;
+}
+
+html.phone .timeline {
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+html.phone .timeline::-webkit-scrollbar {
+  display: none;
+}
+
+/* Al escribir, el teclado no tapa el texto y la barra de abajo se esconde. */
+html.phone.teclado .barra-modulos,
+html.phone.teclado .phone-ajustes,
+html.phone:has(textarea:focus, input:focus) .phone-ajustes {
+  display: none;
+}
+
+html.phone:has(textarea:focus, #title-text:focus) .viewer {
+  max-height: 36dvh;
+}
+
+html[dir='rtl'] .home,
+html[dir='rtl'] .settings {
+  direction: rtl;
+}
+
+.punto-ok {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: #22c55e;
 }
 
 html.phone .viewer-title {
@@ -188,11 +222,12 @@ html.phone .work > main > .inspector {
   box-shadow: 0 -12px 32px rgb(0 0 0 / 0.45);
 }
 
-/* El botón que abre y cierra los ajustes de lo elegido. */
+/* El botón que abre y cierra los ajustes de lo elegido. Va arriba, para no tapar el timeline. */
 .phone-ajustes {
   position: fixed;
-  right: 10px;
-  bottom: calc(var(--barra-modulos) + 10px);
+  left: 10px;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  bottom: auto;
   z-index: 55;
   min-height: 40px;
   padding: 8px 16px;
@@ -206,7 +241,8 @@ html.phone .work > main > .inspector {
 
 /* Con los ajustes abiertos, «Listo» va en la esquina de arriba de la hoja, en un hueco que le deja su cabecera. */
 .phone-ajustes[aria-pressed='true'] {
-  bottom: calc(var(--barra-modulos) + max(300px, 100dvh - 42dvh - 52px - var(--barra-modulos)) - 42px);
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  bottom: auto;
   min-height: 34px;
   padding: 5px 14px;
 }

@@ -15,6 +15,8 @@ import { saveDiagnostic } from '../diagnostic'
 import { checkForUpdates, setUpdates } from '../updates'
 import { activarMascota, useMascotaActiva } from '../mascota.ts'
 import { AiSetup } from './AiSetup'
+import { AiProviders } from './AiProviders'
+import { FontSettings } from './FontSettings'
 import { MyLibraryTools } from './MyLibraryTools'
 import { ProjectSettings } from './ProjectDialog'
 import { ResetButton } from './ResetButton'
@@ -38,13 +40,14 @@ const SECTIONS = [
   ['export', 'Exportación', Download],
   ['keys', 'Atajos', Keyboard],
   ['ai', 'Agentes', Bot],
+  ['fonts', 'Letras', Library],
   ['help', 'Ayuda', CircleHelp],
 ] as const
 
 export type SectionId = (typeof SECTIONS)[number][0]
 
 /** En el teléfono no hay teclas, ni carpetas donde exportar, ni agentes de fuera. */
-const SOLO_EN_EQUIPO: readonly SectionId[] = ['export', 'keys', 'ai']
+const SOLO_EN_EQUIPO: readonly SectionId[] = ['export', 'keys']
 const APARTADOS = movil ? SECTIONS.filter(([id]) => !SOLO_EN_EQUIPO.includes(id)) : SECTIONS
 
 /** Una opción: su nombre y una línea que la explica, con el control a la derecha. */
@@ -152,7 +155,7 @@ function General() {
   return (
     <>
       <Row title="Idioma" hint="La ventana se vuelve a abrir. Los textos de tus videos no cambian.">
-        <Choice label="Idioma" value={chosenLanguage()} onChange={(v) => void changeLanguage(v)} options={[['system', 'Sistema'], ['es', 'Español'], ['en', 'English']]} />
+        <Choice label="Idioma" value={chosenLanguage()} onChange={(v) => void changeLanguage(v)} options={[['system', 'Sistema'], ['ar', 'العربية'], ['en', 'English'], ['es', 'Español']]} />
       </Row>
       {!movil && <EnElEquipo auto={auto} updates={updates} startup={startup} looking={looking} lookNow={lookNow} />}
       <Row title="Volver a como venía">
@@ -359,10 +362,10 @@ function Keys() {
 
 /** Configuración → Agentes usa el mismo componente que la ventana «Agentes». */
 function Ai() {
-  return <AiSetup />
+  return movil ? <AiProviders /> : <AiSetup />
 }
 
-const PAGES: Record<SectionId, () => ReactNode> = { project: ProjectSettings, library: MyLibraryTools, general: General, look: Look, saving: Saving, editing: Editing, export: Exporting, keys: Keys, ai: Ai, help: () => <Help /> }
+const PAGES: Record<SectionId, () => ReactNode> = { project: ProjectSettings, library: MyLibraryTools, general: General, look: Look, saving: Saving, editing: Editing, export: Exporting, keys: Keys, ai: Ai, fonts: FontSettings, help: () => <Help /> }
 
 /** Los ajustes de la aplicación, por apartados. */
 export function SettingsDialog({ dialog, section, onSection }: { dialog: RefObject<HTMLDialogElement | null>; section: SectionId; onSection: (id: SectionId) => void }) {

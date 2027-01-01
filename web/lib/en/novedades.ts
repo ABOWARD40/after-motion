@@ -5,6 +5,7 @@ export const versiones: Version[] = [
   {
     numero: '1.10.1',
     cambios: [
+      'After Motion 1.1.0 for Android: the same app that already ran on the phone, now in Arabic, with the 248 templates, the capsule timeline, AI providers and fonts.',
       'Claude connector: ask for a video and download the project ready to open, with nothing to install in your AI.',
       'Prime Cut Pro for Android, in testing: create, animate and export your videos from your phone.',
       'Pets with glasses, a mask or an eye patch look sideways and their eyes stay inside.',

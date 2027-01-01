@@ -8,6 +8,7 @@ import { READY, type ReadyProject } from '../model/ready'
 import { useReady } from '../useReady'
 import { templateWithMedia, useMyLibrary } from '../myLibrary'
 import { notify, openReady, openTemplateFile } from '../store'
+import { parse } from '../model/project'
 import { clock } from './format'
 import { LoadMore, TILE_STEP, useScrollLoad } from './ScrollLoad'
 import { searchable } from '../i18n/lang'
@@ -81,6 +82,13 @@ function Card({ project }: { project: ReadyProject }) {
       title={project.note}
       aria-label={`Abrir «${project.name}»`}
       onClick={() => {
+        if (project.archivo) {
+          void fetch(project.archivo)
+            .then((r) => r.json())
+            .then((data: unknown) => openTemplateFile(project.name, parse(data)))
+            .catch((e: unknown) => notify((e as Error).message, { kind: 'error' }))
+          return
+        }
         if (!project.file) return void openReady(project.name, project.plan)
         // Con videos o sonidos de la biblioteca se abre el proyecto entero, con las rutas de este equipo.
         const found = templateWithMedia(project.file)
@@ -93,12 +101,12 @@ function Card({ project }: { project: ReadyProject }) {
       onBlur={() => setPlaying(false)}
     >
       <span className="ready-view">
-        <canvas ref={canvas} width={wide} height={high} />
+        {project.imagen ? <img src={project.imagen} alt="" width={wide} height={high} /> : <canvas ref={canvas} width={wide} height={high} />}
         <b>{clock(plan.seconds)}</b>
       </span>
       <strong>{project.name}</strong>
       <small>
-        {plan.ratio} · {plan.items.length} piezas
+        {project.imagen ? project.note : `${plan.ratio} · ${plan.items.length} piezas`}
       </small>
     </button>
   )

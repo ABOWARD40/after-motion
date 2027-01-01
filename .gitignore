@@ -6,6 +6,8 @@ app/
 dist/
 .env
 .env.*
+movil/android/keystore.properties
+*.jks
 
 # Videos de referencia de otras personas: se quedan en este equipo.
 videos-instagram/

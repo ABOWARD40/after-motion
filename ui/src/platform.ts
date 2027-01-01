@@ -541,13 +541,13 @@ export const platform = {
   /** Las instaladas con sus pesos y su cursiva; se vuelve a pedir al abrir el selector. */
   installedFonts: () => (webview ? call<InstalledFont[]>('installedFonts') : Promise.resolve([])),
   /** Las letras que la persona importó a su biblioteca. */
-  ownFonts: () => (webview ? call<OwnFont[]>('ownFonts') : Promise.resolve([])),
+  ownFonts: () => (movil ? import('./letrasTelefono').then((m) => m.letrasGuardadas()) : webview ? call<OwnFont[]>('ownFonts') : Promise.resolve([])),
   /** El archivo de una letra importada, en base64. */
-  fontData: (id: string) => call<string>('fontData', { font: id }),
+  fontData: (id: string) => (movil ? import('./letrasTelefono').then((m) => m.datoDeLetra(id)) : call<string>('fontData', { font: id })),
   /** Elegir un archivo de letra (.ttf, .otf, .woff, .woff2) e importarlo. */
   importFont: () => (webview ? call<OwnFont | null>('importFont') : Promise.resolve(null)),
   /** Guardar una letra que se arrastró hasta el selector. */
-  saveFont: (name: string, data: string) => call<OwnFont>('saveFont', { name, data }),
+  saveFont: (name: string, data: string) => (movil ? import('./letrasTelefono').then((m) => m.guardarLetra(name, data)) : call<OwnFont>('saveFont', { name, data })),
   /** Tamaño de toda la interfaz: 1 = el normal de Windows. */
   zoom: (factor: number) => {
     if (ownWindow) ownWindow.zoom(factor)
@@ -663,7 +663,7 @@ export const platform = {
   guardClose: (value: boolean) => webview?.postMessage({ id: 0, type: 'guardClose', value }),
   openFolder: (which: 'projects' | 'sounds') => webview?.postMessage({ id: 0, type: 'openFolder', which }),
   /** El idioma de las ventanas de Windows (abrir, guardar), para que sea el mismo de la interfaz. */
-  language: (code: 'es' | 'en') => webview?.postMessage({ id: 0, type: 'language', code }),
+  language: (code: 'es' | 'en' | 'ar') => webview?.postMessage({ id: 0, type: 'language', code }),
   /** Cuándo se edita con copias ligeras. */
   proxyMode: (mode: 'auto' | 'all' | 'off') => webview?.postMessage({ id: 0, type: 'proxyMode', mode }),
   /** Poner o quitar la copia ligera de un archivo. */

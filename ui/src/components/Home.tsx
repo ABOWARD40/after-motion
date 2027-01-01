@@ -165,6 +165,7 @@ export function Home({ onSettings, onHelp }: { onSettings: () => void; onHelp: (
 
       <div className="home-list">
         <div className="home-sort" ref={templates}>
+          <h2>قوالبي</h2>
           <h2>Plantillas listas para usar</h2>
         </div>
         <ProjectGallery />

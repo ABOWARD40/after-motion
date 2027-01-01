@@ -14,7 +14,7 @@ export const DESCARGAR = 'https://primecutpro.app/descargar'
 export const SOLO_EN_LA_APP = 'guardar videos, exportar en 4K y a toda velocidad, subtítulos automáticos, voz, sonidos y el agente de IA'
 
 /** El lado corto de la pantalla. En una pestaña abierta de fondo el navegador puede decir 0: ahí no se sabe, y no es un teléfono. */
-const lado = (typeof screen !== 'undefined' && Math.min(screen.width, screen.height)) || 1080
+const lado = (typeof innerWidth !== 'undefined' && innerWidth > 0 && Math.min(innerWidth, screen.height || innerWidth)) || (typeof screen !== 'undefined' && Math.min(screen.width, screen.height)) || 1080
 
 /** Un teléfono (no una tableta): la demo y la app de Android tienen ahí su propia disposición (ver styles/35-telefono.css). */
 export const phone = (demo || movil) && lado < 600
