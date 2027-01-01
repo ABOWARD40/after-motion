@@ -1,9 +1,13 @@
 package app.aftermotion
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.webkit.WebSettings
 import android.webkit.WebView
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import java.util.zip.ZipInputStream
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +22,15 @@ class MainActivity : BridgeActivity() {
         private set
     var engineReady by mutableStateOf(false)
         private set
+    var importReport by mutableStateOf<String?>(null)
+
+    private val alightPicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) importUri(uri)
+    }
+
+    fun pickAlight() {
+        alightPicker.launch("*/*")
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -54,6 +67,46 @@ class MainActivity : BridgeActivity() {
 
         setContent { AfterMotionRoot(this) }
         waitForBridge()
+        intent?.data?.let { importUri(it) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.data?.let { importUri(it) }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_RUNNING_LOW) {
+            engine.call("setPreviewQuality", 480)
+            engine.call("pause")
+        }
+    }
+
+    private fun importUri(uri: Uri) {
+        val name = uri.lastPathSegment.orEmpty().lowercase()
+        val xml = if (name.endsWith(".amproj") || name.endsWith(".zip")) readAmproj(uri) else readText(uri)
+        if (xml.isNullOrBlank()) return
+        engine.call("importAlight", xml) { raw ->
+            importReport = raw
+        }
+    }
+
+    private fun readText(uri: Uri): String? =
+        contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+
+    private fun readAmproj(uri: Uri): String? {
+        contentResolver.openInputStream(uri)?.use { input ->
+            ZipInputStream(input).use { zip ->
+                while (true) {
+                    val entry = zip.nextEntry ?: break
+                    if (entry.name.endsWith(".xml", ignoreCase = true)) {
+                        return zip.bufferedReader().readText()
+                    }
+                }
+            }
+        }
+        return null
     }
 
     private val listeners = mutableListOf<(org.json.JSONObject) -> Unit>()

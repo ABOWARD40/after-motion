@@ -1,0 +1,12 @@
+After Motion
+Copyright remains with the respective authors.
+
+This product includes Prime Cut Pro, MIT License.
+
+Alight Motion import mapping is informed by AbsentMotion
+https://github.com/Comett1225/AbsentMotion
+Apache License 2.0. See third_party/absentmotion/LICENSE.
+
+Bundled Arabic fonts (Cairo, Tajawal, Noto Sans Arabic, Noto Naskh Arabic, Amiri, IBM Plex Sans Arabic) are under the SIL Open Font License.
+
+Thmanyah fonts are free to use but their license forbids redistributing the font files, so they are not bundled. A user can import a Thmanyah file they downloaded themselves.

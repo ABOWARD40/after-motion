@@ -42,7 +42,7 @@ class EngineBridge(private val webView: WebView) {
     }
 
     private fun argsAreAsync(method: String): Boolean =
-        method in setOf("home", "openTemplate", "openProject", "newProject", "closeProject", "save", "exportVideo", "thumbnail", "templatePoster")
+        method in setOf("home", "openTemplate", "openProject", "newProject", "closeProject", "save", "exportVideo", "thumbnail", "templatePoster", "importAlight")
 
     private fun awaitPromise(method: String, encoded: String, done: (String?) -> Unit) {
         val token = "am_${System.nanoTime()}"

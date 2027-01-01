@@ -67,12 +67,20 @@ fun EditorScreen(
     onSettings: () -> Unit,
 ) {
     val selected = snapshot?.tracks?.flatMap { it.clips }?.firstOrNull { it.id == snapshot.selection.firstOrNull() }
+    var panel by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf("") }
     var exportNote by remember { mutableStateOf<String?>(null) }
     val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val refresh = {
         activity.engine.call("snapshot") { raw -> parseSnapshot(raw)?.let(onSnapshot) }
+    }
+    androidx.compose.runtime.LaunchedEffect(panel) {
+        if (panel == null) activity.engine.call("closePanel") { refresh() }
+        else activity.engine.call("openPanel", panel)
+    }
+    androidx.activity.compose.BackHandler(enabled = panel != null || editing) {
+        if (editing) editing = false else panel = null
     }
 
     LaunchedEffect(selected?.id) {
@@ -107,7 +115,7 @@ fun EditorScreen(
 
         Box(Modifier.weight(1f).fillMaxWidth().background(Color.Black), contentAlignment = Alignment.Center) {
             val view = activity.webView
-            if (view != null) {
+            if (view != null && panel == null) {
                 AndroidView(
                     factory = {
                         (view.parent as? ViewGroup)?.removeView(view)
@@ -194,7 +202,12 @@ fun EditorScreen(
                     val next = if (selected.speed < 1.5) 2.0 else 1.0
                     activity.engine.call("setSpeed", id, next) { refresh() }
                 }
-                Tool(Icons.Outlined.AutoAwesome, stringResource(R.string.effects)) { }
+                Tool(Icons.Outlined.AutoAwesome, stringResource(R.string.effects)) { panel = "effects" }
+                Tool(Icons.Outlined.Add, stringResource(R.string.media)) { panel = "media" }
+                Tool(Icons.Outlined.TextFields, stringResource(R.string.audio)) { panel = "audio" }
+                Tool(Icons.Outlined.Speed, stringResource(R.string.transitions)) { panel = "transitions" }
+                Tool(Icons.Outlined.AutoAwesome, stringResource(R.string.captions)) { panel = "captions" }
+                Tool(Icons.Outlined.Speed, stringResource(R.string.animate)) { panel = "animations" }
                 Tool(Icons.Outlined.Delete, stringResource(R.string.delete)) {
                     activity.engine.call("removeSelected") { refresh() }
                 }
@@ -206,6 +219,25 @@ fun EditorScreen(
                 }
                 Tool(Icons.Outlined.Add, stringResource(R.string.add)) {
                     activity.engine.call("addText") { refresh() }
+                }
+            }
+        }
+
+        if (panel != null) {
+            Column(Modifier.fillMaxWidth().height(320.dp).background(MaterialTheme.colorScheme.surface)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(panel ?: "", modifier = Modifier.weight(1f))
+                    Button(onClick = { panel = null }) { Text(stringResource(R.string.done)) }
+                }
+                val view = activity.webView
+                if (view != null) {
+                    AndroidView(
+                        factory = {
+                            (view.parent as? ViewGroup)?.removeView(view)
+                            view
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 }
             }
         }

@@ -28,6 +28,7 @@ import type { Clip } from '../model/timeline'
 import type { Item } from '../model/connected'
 import {
   createProject,
+  loadProject,
   openStored,
   refreshProjects,
   saveProject,
@@ -42,6 +43,9 @@ import {
 import { thumbnails } from '../media/shared'
 import { nativo } from './flag'
 import { homeTemplates, openTemplate as openCatalogTemplate, templatePoster } from './templates'
+import { setNativePanel } from './panel'
+import { importAlightXml } from './alight'
+import type { State } from '../store'
 
 export interface NativeClip {
   id: number
@@ -283,6 +287,22 @@ const api = {
   snapshot,
   openTemplate,
   templatePoster,
+  openPanel: (section: string) => {
+    useStore.setState({ section: section as State['section'] })
+    setNativePanel(section)
+    return { panel: section }
+  },
+  closePanel: () => {
+    setNativePanel(null)
+    return snapshot()
+  },
+  importAlight: async (xml: string) => {
+    const imported = importAlightXml(xml)
+    await createProject(imported.report.title)
+    const id = useStore.getState().projectId
+    await loadProject(imported.project, id, imported.report.title)
+    return { snapshot: snapshot(), report: imported.report }
+  },
   openProject: async (id: string) => {
     await openStored(id)
     return snapshot()

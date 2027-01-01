@@ -158,6 +158,12 @@ export interface Cutout {
 export const FONTS: { id: string; name: string; family: string }[] = [
   { id: 'inter', name: 'Inter', family: '"Inter Variable", Inter' },
   { id: 'dm', name: 'DM Sans', family: '"DM Sans Variable", "DM Sans"' },
+  { id: 'cairo', name: 'Cairo', family: 'Cairo' },
+  { id: 'tajawal', name: 'Tajawal', family: 'Tajawal' },
+  { id: 'notosansarabic', name: 'Noto Sans Arabic', family: '"Noto Sans Arabic"' },
+  { id: 'notonaskharabic', name: 'Noto Naskh Arabic', family: '"Noto Naskh Arabic"' },
+  { id: 'amiri', name: 'Amiri', family: 'Amiri' },
+  { id: 'ibmplexsansarabic', name: 'IBM Plex Sans Arabic', family: '"IBM Plex Sans Arabic"' },
   { id: 'segoe', name: 'Segoe UI', family: '"Segoe UI"' },
   { id: 'arial', name: 'Arial', family: 'Arial' },
   { id: 'georgia', name: 'Georgia', family: 'Georgia, serif' },

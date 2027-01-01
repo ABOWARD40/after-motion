@@ -45,6 +45,10 @@
     <string name="home_hero_note">Ads, intros and animated text from ready pieces. Everything stays on the phone.</string>
     <string name="continue_edit">Continue editing</string>
     <string name="ready_templates">Ready templates</string>
+    <string name="transitions">Transitions</string>
+    <string name="captions">Captions</string>
+    <string name="animate">Animate</string>
+    <string name="import_alight">Import Alight</string>
     <string name="search">Search</string>
     <string name="cat_all">All</string>
     <string name="cat_ready">Ready</string>

@@ -21,6 +21,18 @@ data class AppPrefs(val dark: Boolean, val arabic: Boolean)
 @Composable
 fun AfterMotionRoot(activity: MainActivity) {
     val context = LocalContext.current
+    activity.importReport?.let { report ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { activity.importReport = null },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { activity.importReport = null }) {
+                    androidx.compose.material3.Text("OK")
+                }
+            },
+            title = { androidx.compose.material3.Text("Import report") },
+            text = { androidx.compose.material3.Text(report.take(1200)) },
+        )
+    }
     var prefs by remember { mutableStateOf(loadPrefs(context)) }
     var showSplash by remember { mutableStateOf(true) }
     var screen by remember { mutableStateOf("home") }
@@ -110,6 +122,7 @@ fun AfterMotionRoot(activity: MainActivity) {
                                 }
                             }
                         },
+                        onImportAlight = { activity.pickAlight() },
                         onOpenTemplate = { id ->
                             activity.engine.call("openTemplate", id) { raw ->
                                 parseSnapshot(raw)?.let {

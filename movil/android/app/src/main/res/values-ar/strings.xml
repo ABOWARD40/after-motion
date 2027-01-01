@@ -42,6 +42,10 @@
     <string name="home_hero_note">إعلانات ومقدمات ونص متحرك من قطع جاهزة. كل شيء يبقى على الهاتف.</string>
     <string name="continue_edit">متابعة التحرير</string>
     <string name="ready_templates">قوالب جاهزة للاستخدام</string>
+    <string name="transitions">انتقالات</string>
+    <string name="captions">ترجمة</string>
+    <string name="animate">تحريك</string>
+    <string name="import_alight">استيراد Alight</string>
     <string name="search">بحث</string>
     <string name="cat_all">الكل</string>
     <string name="cat_ready">جاهزة</string>

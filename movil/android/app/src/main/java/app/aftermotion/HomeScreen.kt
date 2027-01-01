@@ -59,6 +59,7 @@ fun HomeScreen(
     onNew: () -> Unit,
     onOpenProject: (String) -> Unit,
     onOpenTemplate: (String) -> Unit,
+    onImportAlight: () -> Unit,
 ) {
     val posters = remember { mutableStateMapOf<String, String>() }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -105,6 +106,7 @@ fun HomeScreen(
                             }
                         }
                         Button(onClick = onNew) { Text(stringResource(R.string.new_project)) }
+                        Button(onClick = onImportAlight) { Text(stringResource(R.string.import_alight)) }
                     }
                 }
             }

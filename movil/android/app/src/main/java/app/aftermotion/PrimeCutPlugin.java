@@ -145,6 +145,23 @@ public class PrimeCutPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void guardarExtra(PluginCall call) {
+        String nombre = call.getString("nombre", "addon.bin");
+        String datos = call.getString("datos", "");
+        try {
+            java.io.File carpeta = new java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOCUMENTS), "AfterMotion");
+            if (!carpeta.exists() && !carpeta.mkdirs()) throw new IOException("No se pudo crear Documents/AfterMotion");
+            java.io.File destino = new java.io.File(carpeta, nombre.replaceAll("[\\\\/]", "-"));
+            try (java.io.FileOutputStream salida = new java.io.FileOutputStream(destino)) {
+                salida.write(Base64.decode(datos, Base64.DEFAULT));
+            }
+            call.resolve(new JSObject().put("ruta", destino.getAbsolutePath()));
+        } catch (Exception e) {
+            call.reject("No se pudo guardar en Documents/AfterMotion.", e);
+        }
+    }
+
+    @PluginMethod
     public void minimizar(PluginCall call) {
         getActivity().moveTaskToBack(true);
         call.resolve();
