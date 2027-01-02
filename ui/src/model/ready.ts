@@ -101,7 +101,6 @@ const BASE: ReadyProject[] = PROJECTS.map(wrap)
 export const READY: ReadyProject[] = [...BASE]
 
 let mine: ReadyProject[] = []
-let delDueno: ReadyProject[] = []
 let recreations: ReadyProject[] = []
 let loading: Promise<void> | null = null
 let arrived = 0
@@ -118,7 +117,7 @@ export function onReadyChange(listener: () => void): () => void {
 
 /** El mismo arreglo para todos: se cambia en el sitio y quien lo tenga importado ve lo nuevo. */
 function rebuild(): void {
-  READY.splice(0, READY.length, ...delDueno, ...mine, ...BASE, ...recreations)
+  READY.splice(0, READY.length, ...mine, ...BASE, ...recreations)
 }
 
 /**
@@ -136,7 +135,7 @@ export function setMyProjects(list: MyProject[]): void {
  * lea. Solo se piden una vez. El agente los pide nada más empezar (ver agent/core.ts).
  */
 export function loadReady(): Promise<void> {
-  loading ??= Promise.all([import('./instagram/index.ts'), cargarDelDueno()]).then(([{ RECREATIONS }]) => {
+  loading ??= import('./instagram/index.ts').then(({ RECREATIONS }) => {
     recreations = RECREATIONS.map(wrap)
     rebuild()
     arrived++
@@ -145,34 +144,3 @@ export function loadReady(): Promise<void> {
   return loading
 }
 
-interface FichaDueno {
-  id: string
-  name: string
-  note: string
-  category?: string
-  poster?: string
-  file: string
-  ratio?: string
-  seconds?: number
-}
-
-/** Las 248 plantillas del dueño, con su miniatura. El proyecto se lee al abrirlas. */
-async function cargarDelDueno(): Promise<void> {
-  try {
-    const response = await fetch('/mine/catalog.json')
-    if (!response.ok) return
-    const list = (await response.json()) as FichaDueno[]
-    const propias: ReadyProject[] = list.map((ficha) => ({
-      id: ficha.id,
-      name: ficha.name,
-      note: ficha.category || ficha.note || 'قوالبي',
-      poster: 0,
-      imagen: ficha.poster ? `/${ficha.poster.replace(/^\//, '')}` : undefined,
-      archivo: `/${ficha.file.replace(/^\//, '')}`,
-      plan: () => ({ ratio: ficha.ratio === '9:16' || ficha.ratio === '4:5' ? ficha.ratio : '16:9', seconds: ficha.seconds || 1, items: [], sounds: [] }),
-    }))
-    delDueno = propias
-  } catch {
-    // Sin el catálogo, la portada sigue con las plantillas de siempre.
-  }
-}

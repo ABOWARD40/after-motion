@@ -11,7 +11,7 @@ import { notify, openReady, openTemplateFile } from '../store'
 import { parse } from '../model/project'
 import { clock } from './format'
 import { LoadMore, TILE_STEP, useScrollLoad } from './ScrollLoad'
-import { searchable, tr } from '../i18n/lang'
+import { searchable, shownName, tr } from '../i18n/lang'
 
 const WIDE = 220
 
@@ -85,15 +85,15 @@ function Card({ project }: { project: ReadyProject }) {
         if (project.archivo) {
           void fetch(project.archivo)
             .then((r) => r.json())
-            .then((data: unknown) => openTemplateFile(project.name, parse(data)))
+            .then((data: unknown) => openTemplateFile(shownName(project.name), parse(data)))
             .catch((e: unknown) => notify((e as Error).message, { kind: 'error' }))
           return
         }
-        if (!project.file) return void openReady(project.name, project.plan)
+        if (!project.file) return void openReady(shownName(project.name), project.plan)
         // Con videos o sonidos de la biblioteca se abre el proyecto entero, con las rutas de este equipo.
         const found = templateWithMedia(project.file)
         if (found.problem) return void notify(found.problem, { kind: 'error' })
-        void openTemplateFile(project.name, found.file)
+        void openTemplateFile(shownName(project.name), found.file)
       }}
       onPointerEnter={() => setPlaying(true)}
       onPointerLeave={() => setPlaying(false)}
@@ -114,7 +114,7 @@ function Card({ project }: { project: ReadyProject }) {
 
 const plain = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
-export function ProjectGallery({ search = '' }: { search?: string }) {
+export function ProjectGallery({ search = '', which = 'ready' }: { search?: string; which?: 'ready' | 'mine' }) {
   // Las plantillas propias entran y salen de la lista: se repinta cuando cambian.
   const mine = useMyLibrary((s) => s.proyectos)
   // Las recreaciones de Instagram llegan aparte (pesan varios MB): al llegar, se repinta.
@@ -122,8 +122,9 @@ export function ProjectGallery({ search = '' }: { search?: string }) {
   // «mine» y «ready» no se leen aquí, pero cambian READY: al cambiar se vuelve a pintar.
   void mine
   void ready
+  const propias = new Set(mine.map((p) => p.id))
   const wanted = plain(search.trim())
-  const list = READY.filter((project) => !wanted || plain(searchable(project.name, project.note)).includes(wanted))
+  const list = READY.filter((project) => (which === 'mine' ? propias.has(project.id) : !propias.has(project.id))).filter((project) => !wanted || plain(searchable(project.name, project.note)).includes(wanted))
   const scroll = useScrollLoad(list.length, TILE_STEP, search)
   return (
     <>

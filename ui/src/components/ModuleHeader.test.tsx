@@ -7,7 +7,7 @@ import { AudioActions } from './Panels'
 import { CamerasPanel } from './CamerasPanel'
 import { ModuleHeader } from './ModuleHeader'
 import { ShapesPanel } from './ShapesPanel'
-import { LoadMore } from './ScrollLoad'
+import { LoadMore, TILE_STEP } from './ScrollLoad'
 import { useStore } from '../store'
 
 let root: Root | null = null
@@ -98,7 +98,7 @@ describe('la cabecera de los módulos', () => {
   test('busca, filtra por categoría y sin pestañas el chip quita el filtro', async () => {
     const element = await mount(<Harness tabs={false} />)
     expect(element.querySelector('.module-count')?.textContent).toBe('120')
-    expect(element.querySelectorAll('.fx-tile').length).toBe(48)
+    expect(element.querySelectorAll('.fx-tile').length).toBe(TILE_STEP)
 
     const filter = element.querySelector<HTMLButtonElement>('.filter-button')!
     await act(async () => filter.click())
@@ -106,7 +106,7 @@ describe('la cabecera de los módulos', () => {
     await act(async () => option!.click())
 
     expect(element.querySelector('.filter-chip')?.textContent).toContain('Segundas')
-    expect(element.querySelectorAll('.fx-tile').length).toBe(48)
+    expect(element.querySelectorAll('.fx-tile').length).toBe(TILE_STEP)
     expect(element.textContent).not.toContain('Ficha 001')
 
     const remove = element.querySelector<HTMLButtonElement>('.filter-chip button')!
@@ -130,9 +130,13 @@ describe('la cabecera de los módulos', () => {
 
   test('se piden más al final y al buscar se vuelve al primer tramo', async () => {
     const element = await mount(<Harness />)
-    await act(async () => buttons(element, 'Cargar más (48 de 120)')[0].click())
-    expect(element.querySelectorAll('.fx-tile').length).toBe(96)
-    await act(async () => buttons(element, 'Cargar más (96 de 120)')[0].click())
+    await act(async () => buttons(element, `Cargar más (${TILE_STEP} de 120)`)[0].click())
+    expect(element.querySelectorAll('.fx-tile').length).toBe(TILE_STEP * 2)
+    while (element.querySelector('.load-more')) {
+      const more = element.querySelector<HTMLButtonElement>('.load-more button, button.load-more') ?? [...element.querySelectorAll('button')].find((b) => (b.textContent || '').includes('Cargar más'))
+      if (!more) break
+      await act(async () => more.click())
+    }
     expect(element.querySelectorAll('.fx-tile').length).toBe(120)
     expect(element.querySelector('.load-more')).toBeNull()
 
@@ -142,7 +146,7 @@ describe('la cabecera de los módulos', () => {
       setter.call(input, 'Ficha 0')
       input.dispatchEvent(new Event('input', { bubbles: true }))
     })
-    expect(element.querySelectorAll('.fx-tile').length).toBe(48)
+    expect(element.querySelectorAll('.fx-tile').length).toBe(TILE_STEP)
     expect(element.querySelector('.load-more')?.textContent).toContain('de 99')
   })
 })

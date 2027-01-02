@@ -121,7 +121,7 @@ html.phone .timeline-box > .timeline {
 }
 
 html.phone .timeline-box > .timeline-scroll {
-  flex: none;
+  display: none;
 }
 
 /* Con el dedo: arriba y abajo recorre las pistas; a los lados mueve el cabezal y los clips. */
@@ -236,6 +236,11 @@ html.phone .toolbar {
 
 html.phone .toolbar > * {
   flex: none;
+}
+
+/* En el teléfono la escala del timeline es fija: no hay zoom. */
+html.phone .toolbar > div:last-child {
+  display: none;
 }
 
 /* La biblioteca y los ajustes: hojas que suben sobre el timeline, con el visor siempre a la vista. */

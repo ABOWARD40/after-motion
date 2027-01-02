@@ -4,7 +4,7 @@ import { duration } from './model/timeline'
 import { player, useStore } from './store'
 
 /** Columna fija con el nombre y los botones de cada pista. */
-export const GUTTER = movil ? 168 : 138
+export const GUTTER = movil ? 112 : 138
 const LEFT = GUTTER + 8
 const RIGHT = 12
 const PADDING = LEFT + RIGHT
