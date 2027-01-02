@@ -101,7 +101,7 @@ function Card({ project }: { project: ReadyProject }) {
       onBlur={() => setPlaying(false)}
     >
       <span className="ready-view">
-        {project.imagen ? <img src={project.imagen} alt="" width={wide} height={high} /> : <canvas ref={canvas} width={wide} height={high} />}
+        {project.imagen ? <img src={project.imagen} alt="" width={wide} height={high} loading="lazy" decoding="async" /> : <canvas ref={canvas} width={wide} height={high} />}
         <b>{clock(plan.seconds)}</b>
       </span>
       <strong>{project.name}</strong>

@@ -7,8 +7,11 @@ import { loadReady, onReadyChange, readyVersion } from './model/ready'
  */
 export function useReady(): number {
   useEffect(() => {
-    // Si el archivo no llega, se queda lo de siempre; el panel no se rompe.
-    void loadReady().catch(() => undefined)
+    // Las recreaciones y el catálogo llegan después del primer dibujo, para no cargar el arranque.
+    const id = window.setTimeout(() => {
+      void loadReady().catch(() => undefined)
+    }, 400)
+    return () => window.clearTimeout(id)
   }, [])
   return useSyncExternalStore(onReadyChange, readyVersion)
 }

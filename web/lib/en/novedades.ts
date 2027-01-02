@@ -7,6 +7,7 @@ export const versiones: Version[] = [
     cambios: [
       'After Motion 1.1.0 for Android: the same app that already ran on the phone, now in Arabic, with the 248 templates, the capsule timeline, AI providers and fonts.',
       'After Motion: template labels, track names and inspector parameters are in Arabic, and the phone timeline shows each piece in its own capsule.',
+      'After Motion: if the WebView dies, the screen opens again; template thumbnails arrive a few at a time and titles read in Arabic.',
       'The After Motion icon is concept 2: handwritten WARD inside the play triangle, in an orange-to-magenta gradient.',
       'Claude connector: ask for a video and download the project ready to open, with nothing to install in your AI.',
       'Prime Cut Pro for Android, in testing: create, animate and export your videos from your phone.',
