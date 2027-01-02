@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /** Fichas que llegan de cada vez en los catálogos. */
-export const TILE_STEP = 48
+export const TILE_STEP = 12
 /** Sonidos de cada vez: sus filas son más bajas. */
 export const SOUND_STEP = 100
 /** A cuánto del final se pide el tramo siguiente, para que no se note la espera. */

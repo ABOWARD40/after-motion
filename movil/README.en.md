@@ -7,6 +7,7 @@ behind it. Projects and videos are stored on the phone, and the video is exporte
 - `ui/src/movilDatos.ts`: projects and files (IndexedDB).
 - `ui/src/movilExport.ts` and `ui/src/media/mezcla.ts`: exporting, picture and sound.
 - `ui/src/movilAtras.ts`: the back button.
+- `icono-ward.svg`: the adaptive icon mark (WARD inside the triangle). The background, foreground and monochrome layers are in `android/app/src/main/res`.
 
 It is built and tested on GitHub: [`android.yml`](../.github/workflows/android.yml) builds the test APK, installs it on a
 virtual phone, edits and exports a video and checks the file (`movil/comprobar.mjs`); it also records a video of the app in

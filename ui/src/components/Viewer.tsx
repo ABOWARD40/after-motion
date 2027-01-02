@@ -1,3 +1,4 @@
+import { shownName } from '../i18n/lang'
 import { Pencil, ChevronLeft, ChevronRight, ImagePlus, Maximize2, Minus, Pause, Play, Plus, Video } from '../icons'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode, type WheelEvent } from 'react'
 import { commands, poseNow } from '../commands'
@@ -409,7 +410,7 @@ function ProjectName() {
 
   return (
     <div className="viewer-title">
-      <h1 title={project ?? undefined}>{project}</h1>
+      <h1 title={project ?? undefined}>{project ? shownName(project) : project}</h1>
       {unsaved && <span className="unsaved" title="Cambios sin guardar" aria-label="Cambios sin guardar" role="img" />}
       {projectId && (
         <button className="icon rename" onClick={() => commands.renameProject(projectId)} title="Cambiar nombre" aria-label="Cambiar el nombre del video">

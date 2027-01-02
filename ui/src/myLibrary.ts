@@ -23,6 +23,8 @@ import type { Macro } from './model/macro'
 import type { ProjectFile } from './model/project'
 import type { Title } from './model/title'
 import { registerMyImages } from './media/myimages'
+import { bibliotecaSinSembradas } from './migracionPlantillas'
+import { sinPlantillasSembradas } from './model/migracionPlantillas'
 import { useMyCurves } from './myCurves'
 import { useMyEffects } from './myEffects'
 import { useMyElements } from './myElements'
@@ -42,7 +44,8 @@ const none = (): Stored => {
 
 function stored(): Stored {
   try {
-    const { materiales, packs, elementos, movimientos, acabados, proyectos, efectosNuevos, imagenes, medios, plugins } = tidyLibrary(JSON.parse(localStorage.getItem(KEY) ?? 'null'))
+    bibliotecaSinSembradas()
+    const { materiales, packs, elementos, movimientos, acabados, proyectos, efectosNuevos, imagenes, medios, plugins } = tidyLibrary(sinPlantillasSembradas(JSON.parse(localStorage.getItem(KEY) ?? 'null')))
     return { materiales, packs, elementos, movimientos, acabados, proyectos, efectosNuevos, imagenes, medios, plugins }
   } catch {
     return none()

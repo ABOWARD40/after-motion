@@ -16,6 +16,7 @@ import { useMyLibrary } from '../myLibrary'
 import { removeStyle, useMyStyles } from '../myStyles'
 import { useStore, type TextDrag, type TextTab } from '../store'
 import { useEditor } from '../textStudio'
+import { tr } from '../i18n/lang'
 import { useReady } from '../useReady'
 import { ALL, Catalog, emptyNote, filterChoices, groupNames, sections } from './Catalog'
 import { MenuButton, ModuleHeader } from './ModuleHeader'
@@ -238,7 +239,7 @@ function Everything({ mine, styles, moving, search, chosen }: { mine: Drawn[]; s
 
   return (
     <>
-      {total > 0 && <p className="note">{blocks.map((block) => `${size(block)} ${block.title.toLowerCase()}`).join(' · ')}. Van llegando según bajas.</p>}
+      {total > 0 && <p className="note">{blocks.map((block) => `${size(block)} ${tr(block.title)}`).join(' · ')}. {tr('Van llegando según bajas.')}</p>}
       {!total && <p className="note">{emptyNote(chosen)}</p>}
       {blocks.map((block) => {
         const part = firstOfGroups(block.groups, left)

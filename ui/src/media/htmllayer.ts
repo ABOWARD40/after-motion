@@ -10,6 +10,7 @@ import type { Size } from '../model/compose'
 import type { Title } from '../model/title'
 import { tieneGuion } from '../model/htmlguion'
 import { CAPA_HTML, EJEMPLO_HTML, estiloEnInstante, familiasDeHtml, htmlSeMueve, idDeFamilia, limpiarHtml, marcoHtml, pesosDeHtml, retrasos, type Animado } from '../model/htmllayer'
+import { htmlConAjustes } from '../model/ajustesHtml'
 import { alVolverGrafica, cambiosDeGrafica } from './grafica.ts'
 import { cuadroConGuion, documentoGuion } from './htmlguion'
 import { stored } from './stored'
@@ -369,7 +370,8 @@ function aviso(g: G, size: Size, mensaje: string): void {
 export function dibujarHtml(g: G, title: Title, size: Size, t: number): void {
   const graphic = title.graphic
   if (!graphic || graphic.kind !== CAPA_HTML) return
-  const codigo = typeof graphic.code === 'string' && graphic.code.trim() ? graphic.code : EJEMPLO_HTML
+  const bruto = typeof graphic.code === 'string' && graphic.code.trim() ? graphic.code : EJEMPLO_HTML
+  const codigo = htmlConAjustes(bruto, graphic.ajustes)
   const marco = marcoHtml(size.width, size.height)
   const factor = typeof graphic.size === 'number' && Number.isFinite(graphic.size) && graphic.size > 0 ? graphic.size : 1
   const ancho = Math.max(1, Math.round(size.width * factor))

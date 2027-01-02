@@ -24,6 +24,9 @@ import { language, loadLanguage } from './i18n/lang'
 if (!/[?&](cuadros|tarea)/.test(location.search)) void loadSamples()
 
 fitSmallScreen()
+if (movil) void import('./migracionPlantillas').then((m) => m.migrarPlantillasSembradas()).catch((e: unknown) => console.warn('migración de plantillas', e))
+if (movil) void import('./tecladoTelefono').then((m) => m.vigilarTeclado())
+if (movil) void import('./letrasTelefono').then((m) => m.restaurarLetras()).catch((e: unknown) => console.warn('letras', e))
 platform.language(language)
 void loadLanguage().then(() => 
   createRoot(document.getElementById('root')!).render(
@@ -54,5 +57,9 @@ else {
   if (hosted && !inTab) void import('./compartido').then((m) => m.empezarNube())
   // Antes de abrir nada: las ventanas que trabajan solas no lo piden y ven los videos a su tamaño.
   platform.proxyMode(usePrefs.getState().proxies)
-  void refreshProjects().then(() => (hosted ? openStartup() : undefined))
+  const listo = movil ? import('./migracionPlantillas').then((m) => m.migrarPlantillasSembradas()) : Promise.resolve()
+  void listo
+    .catch((e: unknown) => console.warn('migración de plantillas', e))
+    .then(() => refreshProjects())
+    .then(() => (hosted ? openStartup() : undefined))
 }

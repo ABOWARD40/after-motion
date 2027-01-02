@@ -53,6 +53,10 @@ export interface ReadyProject {
   plan: (photos: string[]) => MotionPlan
   /** Solo en las plantillas propias con videos o sonidos de la biblioteca: el proyecto entero, que `plan` no puede llevar. */
   file?: ProjectFile
+  /** Miniatura ya hecha (las plantillas del dueño). */
+  imagen?: string
+  /** Archivo del proyecto, si aún no se ha leído. */
+  archivo?: string
 }
 
 /** Lo más nuevo, primero. */
@@ -113,7 +117,7 @@ export function onReadyChange(listener: () => void): () => void {
 
 /** El mismo arreglo para todos: se cambia en el sitio y quien lo tenga importado ve lo nuevo. */
 function rebuild(): void {
-  READY.splice(0, READY.length, ...mine, ...recreations, ...BASE)
+  READY.splice(0, READY.length, ...mine, ...BASE, ...recreations)
 }
 
 /**
@@ -139,3 +143,4 @@ export function loadReady(): Promise<void> {
   })
   return loading
 }
+

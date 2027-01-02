@@ -3,16 +3,22 @@ import { showLibrary, useLibraryPanel } from './layout'
 import { minimizar, pintarBarras } from './movil'
 import { goHome, useStore } from './store'
 import { useTheme } from './theme'
+import { destinoDeAtras } from './movilAtrasDestino'
 
 /** Mientras se exporta, «atrás» no cierra nada: un toque sin querer tiraría el trabajo. */
 export const exportando = { ahora: false }
 
 function atras(): void {
-  if (exportando.ahora) return
-  const dialogo = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1)
-  if (dialogo) return dialogo.close()
-  if (useStore.getState().screen === 'home') return minimizar()
-  if (!useLibraryPanel.getState().closed) return showLibrary(false)
+  const destino = destinoDeAtras({
+    exportando: exportando.ahora,
+    dialogo: Boolean(document.querySelector('dialog[open]')),
+    home: useStore.getState().screen === 'home',
+    biblioteca: !useLibraryPanel.getState().closed,
+  })
+  if (destino === 'nada') return
+  if (destino === 'dialogo') return [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1)?.close()
+  if (destino === 'fondo') return minimizar()
+  if (destino === 'biblioteca') return showLibrary(false)
   void goHome()
 }
 

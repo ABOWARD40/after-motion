@@ -15,6 +15,7 @@ import { clock } from './format'
 import { Logo, Marca } from './Logo'
 import { MenuButton, type MenuItem } from './ModuleHeader'
 import { ProjectGallery } from './ProjectGallery'
+import { useMyLibrary } from '../myLibrary'
 import { locale } from '../i18n/lang'
 import { useMascotaActiva } from '../mascota'
 import { Personaje } from './Personaje'
@@ -126,6 +127,7 @@ export function Home({ onSettings, onHelp }: { onSettings: () => void; onHelp: (
   const projects = useStore((s) => s.projects)
   const [order, setOrder] = useState<Order>('modified')
   const templates = useRef<HTMLDivElement>(null)
+  const propias = useMyLibrary((s) => s.proyectos)
 
   const latest = [...projects].sort((a, b) => b.modified - a.modified)[0]
   const sorted = [...projects].sort((a, b) =>
@@ -164,10 +166,18 @@ export function Home({ onSettings, onHelp }: { onSettings: () => void; onHelp: (
       </div>
 
       <div className="home-list">
+        {propias.length > 0 && (
+          <>
+            <div className="home-sort">
+              <h2>قوالبي</h2>
+            </div>
+            <ProjectGallery which="mine" />
+          </>
+        )}
         <div className="home-sort" ref={templates}>
           <h2>Plantillas listas para usar</h2>
         </div>
-        <ProjectGallery />
+        <ProjectGallery which="ready" />
         {projects.length > 0 && (
           <>
             <div className="home-sort">

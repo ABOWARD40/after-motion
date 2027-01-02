@@ -541,13 +541,13 @@ export const platform = {
   /** Las instaladas con sus pesos y su cursiva; se vuelve a pedir al abrir el selector. */
   installedFonts: () => (webview ? call<InstalledFont[]>('installedFonts') : Promise.resolve([])),
   /** Las letras que la persona importó a su biblioteca. */
-  ownFonts: () => (webview ? call<OwnFont[]>('ownFonts') : Promise.resolve([])),
+  ownFonts: () => (movil ? import('./letrasTelefono').then((m) => m.letrasGuardadas()) : webview ? call<OwnFont[]>('ownFonts') : Promise.resolve([])),
   /** El archivo de una letra importada, en base64. */
-  fontData: (id: string) => call<string>('fontData', { font: id }),
+  fontData: (id: string) => (movil ? import('./letrasTelefono').then((m) => m.datoDeLetra(id)) : call<string>('fontData', { font: id })),
   /** Elegir un archivo de letra (.ttf, .otf, .woff, .woff2) e importarlo. */
   importFont: () => (webview ? call<OwnFont | null>('importFont') : Promise.resolve(null)),
   /** Guardar una letra que se arrastró hasta el selector. */
-  saveFont: (name: string, data: string) => call<OwnFont>('saveFont', { name, data }),
+  saveFont: (name: string, data: string) => (movil ? import('./letrasTelefono').then((m) => m.guardarLetra(name, data)) : call<OwnFont>('saveFont', { name, data })),
   /** Tamaño de toda la interfaz: 1 = el normal de Windows. */
   zoom: (factor: number) => {
     if (ownWindow) ownWindow.zoom(factor)
@@ -663,7 +663,7 @@ export const platform = {
   guardClose: (value: boolean) => webview?.postMessage({ id: 0, type: 'guardClose', value }),
   openFolder: (which: 'projects' | 'sounds') => webview?.postMessage({ id: 0, type: 'openFolder', which }),
   /** El idioma de las ventanas de Windows (abrir, guardar), para que sea el mismo de la interfaz. */
-  language: (code: 'es' | 'en') => webview?.postMessage({ id: 0, type: 'language', code }),
+  language: (code: 'es' | 'en' | 'ar') => webview?.postMessage({ id: 0, type: 'language', code }),
   /** Cuándo se edita con copias ligeras. */
   proxyMode: (mode: 'auto' | 'all' | 'off') => webview?.postMessage({ id: 0, type: 'proxyMode', mode }),
   /** Poner o quitar la copia ligera de un archivo. */
@@ -735,3 +735,39 @@ export const platform = {
 
 // En la app del teléfono los proyectos y sus archivos los guarda ella misma.
 if (movil) Object.assign(platform, datosMovil)
+if (movil) {
+  platform.speechModel = async () => ({ ready: true, name: 'After Motion', megabytes: 0 })
+  platform.voices = async () => [{ name: 'After Motion', language: 'ar' }]
+  platform.agentSettings = async () => {
+    const { leerProveedores } = await import('./proveedores')
+    const list = await leerProveedores()
+    const chosen = list.find((p) => p.conectado)
+    return {
+      available: true,
+      proveedor: chosen?.id ?? '',
+      modelo: chosen?.modelo ?? '',
+      proveedores: list.map((p) => ({ id: p.id, nombre: p.nombre, variable: '', guardada: Boolean(p.clave), entorno: false })),
+    }
+  }
+  platform.agentTranslate = async (idioma, lineas) => {
+    const { traducirLineas } = await import('./iaTelefono')
+    return { lineas: await traducirLineas(idioma, lineas) }
+  }
+  platform.speak = async (text) => {
+    const { hablar } = await import('./iaTelefono')
+    const data = await hablar(text)
+    if (!data) throw new Error('Conecta un proveedor de IA para crear la voz.')
+    const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
+    return guardarMedio(new File([bytes], 'voz.wav', { type: 'audio/wav' }))
+  }
+  platform.transcribe = async (_sound, language) => {
+    const { hayProveedor, transcribirWav, wavDeArchivo } = await import('./iaTelefono')
+    if (!(await hayProveedor())) throw new Error('Conecta un proveedor de IA para escribir los subtítulos.')
+    const { useStore } = await import('./store')
+    const state = useStore.getState()
+    const clip = state.clips.find((c) => state.media[c.mediaId]?.info.file)
+    const file = clip ? state.media[clip.mediaId]?.info.file : undefined
+    if (!file) throw new Error('No hay sonido que transcribir.')
+    return transcribirWav(await wavDeArchivo(file), language)
+  }
+}

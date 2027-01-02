@@ -17,6 +17,8 @@ import { GUTTER, timelineView as view } from '../timelineView'
 import { cachedRanges } from '../prerender'
 import { drawTimeline, FILM, fitCanvas, layout, MAIN, rowHeight, RULER, WAVE, type TimelineScene } from './timelineDraw'
 import { TimelineScroll } from './TimelineScroll'
+import { movil } from '../movil'
+import { phone } from '../demo'
 import { EditorTrackButtons } from './TrackButtons'
 
 export const MEDIA_DRAG = 'application/x-primecut-media'
@@ -53,12 +55,15 @@ type Drag =
   | { kind: 'point'; id: number; x: number; source: number; original: edit.Clip[]; draft: edit.Clip[]; originalItems: Item[]; draftItems: Item[] }
   /** Cambia qué parte del original se ve. */
   | { kind: 'slip'; id: number; x: number; original: edit.Clip[]; draft: edit.Clip[]; originalItems: Item[]; draftItems: Item[] }
+  /** En el teléfono, arrastrar el hueco mueve el timeline con el dedo. */
+  | { kind: 'pan'; x: number; y: number; x0: number; y0: number; scrollTop: number; vx: number; last: number }
 
 /** El timeline se dibuja en un canvas: sigue fluido con cientos de clips. */
 export function Timeline() {
   const ref = useRef<HTMLCanvasElement>(null)
   const head = useRef<HTMLDivElement>(null)
   const [menu, setMenu] = useState<MenuAt | null>(null)
+  const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null)
   const closeMenu = useCallback(() => setMenu(null), [])
   const height = useStore((s) => layout(s.items).height)
   /** Alto elegido con el borde; el contenido que no quepa se desplaza. */
@@ -366,7 +371,18 @@ export function Timeline() {
     /** ¿Está el puntero sobre la línea roja? */
     const onHead = (x: number) => Math.abs(x - view.x(player.time)) <= HEAD_GRAB
 
+    let hold: number | null = null
     const down = (e: PointerEvent) => {
+      if (hold !== null) window.clearTimeout(hold)
+      hold = null
+      setTip(null)
+      if (phone && e.pointerType !== 'mouse') {
+        const pressed = hit(e.offsetX, e.offsetY)
+        const full = pressed?.clip.title?.text || pressed?.clip.name || ''
+        if (full) {
+          hold = window.setTimeout(() => setTip({ x: e.clientX, y: e.clientY, text: full.replace(/\s+/g, ' ') }), 450)
+        }
+      }
       // En el segundo 0 la línea está pegada a la columna de la izquierda: medio asidero cae encima.
       if (e.button !== 0 || (e.offsetX < GUTTER && !onHead(e.offsetX))) return
       const marker = markerAt(e)
@@ -425,6 +441,11 @@ export function Timeline() {
       }
       if (!found) {
         player.pause()
+        if (phone && e.offsetY >= RULER) {
+          const box = canvas.parentElement
+          drag = { kind: 'pan', x: e.offsetX, y: e.offsetY, x0: e.offsetX, y0: e.offsetY, scrollTop: box?.scrollTop ?? 0, vx: 0, last: performance.now() }
+          return
+        }
         // En la regla se mueve el cursor; en el hueco de las pistas se traza un recuadro.
         if (e.offsetY >= RULER && state.tool === 'select') {
           const base = e.ctrlKey || e.metaKey || e.shiftKey ? state.selection : []
@@ -467,6 +488,10 @@ export function Timeline() {
     }
 
     const moveTo = (e: PointerEvent) => {
+      if (hold !== null && drag) {
+        window.clearTimeout(hold)
+        hold = null
+      }
       if (!drag) {
         const cutting = useStore.getState().tool === 'blade'
         const under = hit(e.offsetX, e.offsetY)
@@ -481,7 +506,17 @@ export function Timeline() {
         return
       }
       const state = useStore.getState()
-      if (drag.kind === 'scrub') player.seek(scrubTo(e.offsetX))
+      if (drag.kind === 'pan') {
+        const now = performance.now()
+        const dx = e.offsetX - drag.x
+        view.pan(-dx)
+        drag.vx = dx / Math.max(16, now - drag.last)
+        drag.x = e.offsetX
+        drag.last = now
+        const box = canvas.parentElement
+        if (box) box.scrollTop = drag.scrollTop - (e.offsetY - drag.y)
+        redraw()
+      } else if (drag.kind === 'scrub') player.seek(scrubTo(e.offsetX))
       else if (drag.kind === 'box') {
         const box = drag
         followEdge(e.offsetX, box)
@@ -576,12 +611,28 @@ export function Timeline() {
     }
 
     const up = (e: PointerEvent) => {
+      if (hold !== null) window.clearTimeout(hold)
+      hold = null
+      setTip(null)
       const finished = drag
       drag = null
       canvas.style.cursor = 'default'
       if (!finished) return
       const state = useStore.getState()
-      if (finished.kind === 'box') {
+      if (finished.kind === 'pan') {
+        if (Math.abs(e.offsetX - finished.x0) < 6 && Math.abs(e.offsetY - finished.y0) < 6) player.seek(scrubTo(e.offsetX))
+        else {
+          let speed = finished.vx * 16
+          const step = () => {
+            if (Math.abs(speed) < 0.4) return
+            view.pan(-speed)
+            speed *= 0.92
+            redraw()
+            requestAnimationFrame(step)
+          }
+          requestAnimationFrame(step)
+        }
+      } else if (finished.kind === 'box') {
         // Sin arrastrar es un clic normal: lleva el cursor ahí.
         if (!finished.moved) player.seek(scrubTo(e.offsetX))
       } else if (finished.kind === 'press') {
@@ -772,9 +823,14 @@ export function Timeline() {
       <canvas id="timeline-canvas" ref={ref} style={{ height }} aria-label="Timeline. Usa el teclado para moverte y cortar." />
       <EditorTrackButtons />
       {menu && <TimelineMenu key={`${menu.x}-${menu.y}`} at={menu} close={closeMenu} />}
+      {tip && (
+        <div className="timeline-tip" style={{ left: tip.x, top: tip.y }} role="tooltip">
+          {tip.text}
+        </div>
+      )}
       <div ref={head} className="playhead" style={{ height }} />
     </div>
-    <TimelineScroll />
+    {!movil && <TimelineScroll />}
     </div>
   )
 }

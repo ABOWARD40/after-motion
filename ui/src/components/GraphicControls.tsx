@@ -23,6 +23,7 @@ import { OwnAjustes } from './OwnAjustes'
 import { EJEMPLO_PIEZA, nombresDelGuion, PIEZA_PROPIA } from '../model/ownpiece'
 import { CAPA_HTML } from '../model/htmllayer'
 import { HtmlCode } from './HtmlCode'
+import { HtmlAjustes } from './HtmlAjustes'
 
 type SliderRow = (id: string, label: string, shown: string, min: number, max: number, step: number, value: number, apply: (value: number) => void) => ReactNode
 
@@ -165,6 +166,7 @@ export function GraphicControls({ title, ids, slider, part }: { title: Title; id
     return (
       <div className="section-body">
         {graphic.kind === PIEZA_PROPIA && <OwnAjustes title={title} ids={ids} slider={slider} />}
+        {graphic.kind === CAPA_HTML && <HtmlAjustes title={title} ids={ids} />}
         {graphic.kind === CAPA_HTML && <HtmlCode title={title} ids={ids} />}
         {text && (
           <label className="field">

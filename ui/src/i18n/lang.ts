@@ -2,7 +2,7 @@
  * El idioma de la interfaz. El código se escribe en español; en inglés, cada texto se cambia al dibujarlo buscando en
  * `en.json` (ver jsx-runtime.ts). Lo que va dentro del video (textos de las piezas, subtítulos) no se toca: es del video.
  */
-export type Language = 'es' | 'en'
+export type Language = 'es' | 'en' | 'ar'
 
 const KEY = 'idioma'
 
@@ -11,19 +11,20 @@ const stored = (): string | null => (typeof localStorage === 'undefined' ? null 
 function detect(): Language {
   // En las pruebas y las tareas de un agente se habla español: leen lo que sale en pantalla.
   if (typeof location === 'undefined' || /[?&](selftest|tarea|cuadros)/.test(location.search)) return 'es'
-  const asked = /[?&]idioma=(es|en)/.exec(location.search)?.[1] ?? stored()
-  if (asked === 'es' || asked === 'en') return asked
-  return navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en'
+  const asked = /[?&]idioma=(es|en|ar)/.exec(location.search)?.[1] ?? stored()
+  if (asked === 'es' || asked === 'en' || asked === 'ar') return asked
+  // After Motion abre en árabe; el inglés y el español siguen en Ajustes.
+  return 'ar'
 }
 
 export const language: Language = detect()
 /** Para dar formato a fechas y números. */
-export const locale = language === 'es' ? 'es' : 'en-US'
+export const locale = language === 'es' ? 'es' : language === 'ar' ? 'ar' : 'en-US'
 
 /** Lo elegido en Ajustes: un idioma, o el del sistema. */
 export const chosenLanguage = (): Language | 'system' => {
   const value = stored()
-  return value === 'es' || value === 'en' ? value : 'system'
+  return value === 'es' || value === 'en' || value === 'ar' ? value : 'system'
 }
 
 /** Cambiar de idioma vuelve a cargar la ventana: así todo se dibuja de nuevo. */
@@ -213,6 +214,18 @@ export function plain(text: string): string {
   return out.replace(/[«»]/g, '')
 }
 
+/** Nombre que se enseña: la mitad árabe de «árabe | inglés», o la traducción si la hay. */
+export function shownName(text: string): string {
+  const parts = text.split('|')
+  if (parts.length === 2) {
+    const left = parts[0].trim()
+    const right = parts[1].trim()
+    if (language === 'ar' && /\p{Script=Arabic}/u.test(left)) return left
+    if (language === 'en' && right) return right
+  }
+  return tr(text)
+}
+
 /** El texto en el idioma de la interfaz. Lo que no está en el diccionario sale como está. */
 export function tr(text: string): string {
   if (language === 'es') return quoted(text) ? plain(text) : text
@@ -235,7 +248,14 @@ export const searchable = (...parts: (string | undefined)[]): string => parts.ma
 export async function loadLanguage(): Promise<void> {
   if (language === 'en') {
     document.documentElement.lang = 'en'
+    document.documentElement.dir = 'ltr'
     setWords((await import('./en.json')).default)
+  } else if (language === 'ar') {
+    document.documentElement.lang = 'ar'
+    document.documentElement.dir = 'rtl'
+    setWords((await import('./ar.json')).default)
+  } else {
+    document.documentElement.dir = 'ltr'
   }
   const { confirm, alert, prompt } = window
   window.confirm = (message) => confirm.call(window, tr(String(message ?? '')))

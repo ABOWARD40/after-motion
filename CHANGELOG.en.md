@@ -1,4 +1,4 @@
-<!-- fuente: CHANGELOG.md c1e39a34c88a -->
+<!-- fuente: CHANGELOG.md 8e55048bcdef -->
 # Changelog
 
 *[Español](CHANGELOG.md) · English*
@@ -8,6 +8,11 @@ What's new in each version of Prime Cut Pro, newest first. Generated from `web/l
 
 ## 1.10.1 — in preparation
 
+- After Motion 1.1.1 for Android: the 248 imported templates are gone; home shows the 59 original templates and does not swap them after a second. Upgrading from 1.1.0 removes only those seeded templates; My templates keeps what the person saved.
+- After Motion 1.1.0 for Android: the same app that already ran on the phone, now in Arabic, with the capsule timeline, AI providers and fonts.
+- After Motion: template labels, track names and inspector parameters are in Arabic, and the phone timeline shows each piece in its own capsule.
+- After Motion: if the WebView dies, the screen opens again; template thumbnails arrive a few at a time and titles read in Arabic.
+- The After Motion icon is concept 2: handwritten WARD inside the play triangle, in an orange-to-magenta gradient.
 - Claude connector: ask for a video and download the project ready to open, with nothing to install in your AI.
 - Prime Cut Pro for Android, in testing: create, animate and export your videos from your phone.
 - Pets with glasses, a mask or an eye patch look sideways and their eyes stay inside.

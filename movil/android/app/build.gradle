@@ -8,15 +8,27 @@ android {
     namespace = "app.primecutpro"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.primecutpro"
+        applicationId "app.aftermotion"
         minSdkVersion rootProject.ext.minSdkVersion
-        // Los pone la máquina que compila (.github/workflows/android.yml).
-        versionCode((System.getenv("PRIMECUT_NUMERO") ?: "1").toInteger())
-        versionName(System.getenv("PRIMECUT_VERSION") ?: "0.0.0")
+        versionCode 3
+        versionName "1.1.1"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            def props = new Properties()
+            def file = rootProject.file("keystore.properties")
+            if (file.exists()) {
+                file.withInputStream { props.load(it) }
+                storeFile rootProject.file(props["storeFile"])
+                storePassword props["storePassword"]
+                keyAlias props["keyAlias"]
+                keyPassword props["keyPassword"]
+            }
         }
     }
     buildTypes {
@@ -26,6 +38,7 @@ android {
             versionNameSuffix "-prueba"
         }
         release {
+            signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
